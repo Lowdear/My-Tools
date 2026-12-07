@@ -1,0 +1,670 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>QR Code Generator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one working tool above the fold. Controls on the left, a scanner-viewfinder preview that stays in view on the right, then short supporting sections. */
+:root {
+  --bg: #F7F6FC;
+  --panel: #EFEBFE;
+  --surface: #FFFFFF;
+  --surface-2: #F7F6FC;
+  --ink: #1E1450;
+  --muted: #655F80;
+  --line: #DAD3F6;
+  --accent: #5B3FE0;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E6E0FD;
+  --warn: #8A5200;
+  --warn-bg: #FBF0D9;
+  --shadow: 0 1px 2px rgba(50, 30, 130, .06), 0 10px 28px rgba(50, 30, 130, .08);
+  --font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  padding-block: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1120px; margin-inline: auto; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; letter-spacing: -0.015em; }
+p { margin: 0; }
+
+/* Header */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 20px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--font-display); font-weight: 600; font-size: 1.0625rem; color: var(--ink); }
+.brand svg { color: var(--accent); flex: none; }
+.nav { display: flex; align-items: center; gap: 22px; }
+.nav a { text-decoration: none; color: var(--muted); font-size: .875rem; font-weight: 500; }
+.nav a:hover { color: var(--ink); }
+@media (max-width: 640px) { .nav a { display: none; } }
+
+/* Intro */
+.intro { padding-block: 28px 32px; max-width: 720px; }
+.intro h1 { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.06; font-weight: 700; }
+.intro p { margin-top: 14px; color: var(--muted); font-size: 1.0625rem; max-width: 60ch; }
+
+/* Tool */
+.tool { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; scroll-margin-top: 16px; }
+@media (max-width: 880px) { .tool { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.controls { display: flex; flex-direction: column; min-width: 0; }
+.group { padding: 22px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.group + .group { border-top: 1px solid var(--line); }
+.group > h2 { font-size: .75rem; font-family: var(--font-body); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab { font: inherit; font-weight: 500; font-size: .875rem; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); cursor: pointer; }
+.tab:hover { border-color: var(--muted); }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+.fields { display: grid; gap: 14px; min-width: 0; }
+.fields.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 520px) { .fields.two { grid-template-columns: minmax(0, 1fr); } }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field > label, .lbl { font-size: .8125rem; font-weight: 500; }
+input[type="text"], input[type="tel"], select, textarea {
+  font: inherit; width: 100%; min-width: 0; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+}
+textarea { resize: vertical; min-height: 96px; }
+input[type="text"]:hover, input[type="tel"]:hover, select:hover, textarea:hover { border-color: var(--muted); }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: .75; }
+.check { display: flex; align-items: center; gap: 10px; font-size: .875rem; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.hint { font-size: .8125rem; color: var(--muted); }
+
+.row { display: flex; flex-wrap: wrap; gap: 20px; }
+.row > .field { flex: 1 1 200px; }
+.swatch { display: flex; align-items: center; gap: 10px; }
+.swatch input[type="color"] { width: 44px; height: 38px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; }
+.swatch code { font-family: var(--font-mono); font-size: .8125rem; color: var(--muted); }
+
+.seg { display: inline-flex; flex-wrap: wrap; gap: 0; border: 0; margin: 0; padding: 0; min-width: 0; }
+.seg label { position: relative; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg span { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 8px 16px; border: 1px solid var(--line); margin-left: -1px; font-size: .875rem; font-weight: 500; background: var(--surface); cursor: pointer; }
+.seg label:first-child span { border-radius: 8px 0 0 8px; margin-left: 0; }
+.seg label:last-child span { border-radius: 0 8px 8px 0; }
+.seg small { font-family: var(--font-mono); font-size: .6875rem; color: var(--muted); font-weight: 400; }
+.seg input:checked + span { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); position: relative; z-index: 1; }
+.seg input:checked + span small { color: inherit; }
+.seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; z-index: 2; }
+.seg:disabled { opacity: .55; }
+.seg:disabled input, .seg:disabled span { cursor: not-allowed; }
+
+.range { display: flex; align-items: center; gap: 14px; }
+.range input { flex: 1; accent-color: var(--accent); min-width: 0; }
+.range output { font-family: var(--font-mono); font-size: .8125rem; min-width: 5.5ch; text-align: right; }
+
+.btn { font: inherit; font-weight: 600; font-size: .9375rem; height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn:hover:not(:disabled) { border-color: var(--muted); }
+.btn.primary { background: linear-gradient(135deg, #6D4FF2, #4A2FC8); border-color: #4A2FC8; color: var(--accent-ink); }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.07); border-color: var(--accent); }
+.btn.small { height: 34px; padding: 0 12px; font-size: .8125rem; font-weight: 500; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.logo-row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.logo-row input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+#logo-name { font-size: .8125rem; color: var(--muted); overflow-wrap: anywhere; min-width: 0; }
+
+/* Preview */
+.preview { position: sticky; top: 16px; padding: 18px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+@media (max-width: 880px) { .preview { position: static; } }
+.frame { position: relative; padding: 26px; background: var(--surface-2); border-radius: 12px; }
+.frame::before {
+  content: ""; position: absolute; inset: 8px; pointer-events: none;
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 0 / 20px 2px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 0 0 / 2px 20px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 100% 0 / 20px 2px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 100% 0 / 2px 20px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 0 100% / 20px 2px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 0 100% / 2px 20px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 100% 100% / 20px 2px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 100% 100% / 2px 20px no-repeat;
+}
+.stage { position: relative; aspect-ratio: 1; width: 100%; max-width: 100%; background: var(--surface); border-radius: 4px; overflow: hidden; }
+.stage canvas { display: block; width: 100%; height: 100%; }
+.stage .msg { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--muted); font-size: .875rem; border: 1px dashed var(--line); border-radius: 4px; }
+.meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin: 0; }
+.meta div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.meta dt { font-size: .6875rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.meta dd { margin: 0; font-family: var(--font-mono); font-size: .8125rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.warn { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 10px 12px; font-size: .8125rem; line-height: 1.45; }
+.out { display: flex; flex-direction: column; gap: 10px; }
+.out-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.out-row .btn { flex: 1 1 140px; }
+.size { display: flex; align-items: center; gap: 10px; }
+.size label { font-size: .8125rem; font-weight: 500; white-space: nowrap; }
+.size select { width: auto; flex: 1; }
+
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: .875rem; max-width: calc(100vw - 32px); box-shadow: var(--shadow); z-index: 20; }
+
+/* Sections */
+section.block { padding-block: 72px 0; scroll-margin-top: 12px; }
+section.block > h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 600; }
+.feat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 56px; }
+@media (max-width: 760px) { .feat { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+.feat div { border-top: 2px solid var(--ink); padding-top: 14px; }
+.feat h3 { font-size: 1.0625rem; font-weight: 600; }
+.feat p { margin-top: 6px; color: var(--muted); max-width: 38ch; }
+.steps { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; counter-reset: s; }
+@media (max-width: 760px) { .steps { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+.steps li { counter-increment: s; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; align-items: baseline; }
+.steps li::before { content: counter(s); grid-row: span 2; font-family: var(--font-display); font-size: 2.5rem; font-weight: 600; line-height: 1; color: var(--accent); }
+.steps h3 { font-size: 1.0625rem; font-weight: 600; }
+.steps p { color: var(--muted); }
+.faq { margin-top: 24px; max-width: 760px; border-top: 1px solid var(--line); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; padding: 16px 0; font-weight: 500; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-family: var(--font-mono); color: var(--muted); }
+.faq details[open] summary::after { content: "\2212"; }
+.faq details p { padding: 0 0 18px; color: var(--muted); max-width: 64ch; }
+footer { margin-top: 80px; padding-block: 28px calc(36px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); color: var(--muted); font-size: .8125rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#tool">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="9" height="9" rx="2"/><rect x="17" y="2" width="9" height="9" rx="2"/><rect x="2" y="17" width="9" height="9" rx="2"/></g>
+        <g fill="currentColor"><rect x="5" y="5" width="3" height="3" rx="0.6"/><rect x="20" y="5" width="3" height="3" rx="0.6"/><rect x="5" y="20" width="3" height="3" rx="0.6"/><rect x="17" y="17" width="4" height="4" rx="1"/><rect x="23" y="17" width="3" height="3" rx="1"/><rect x="17" y="23" width="3" height="3" rx="1"/><rect x="22.5" y="22.5" width="3.5" height="3.5" rx="1"/></g>
+      </svg>
+      QR Code Generator
+    </a>
+    <div class="nav">
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+    </div>
+  </header>
+
+  <div class="intro">
+    <h1>Make a QR code that scans the first time.</h1>
+    <p>Create codes for links, Wi-Fi logins, contacts and plain text. Choose your colors and shapes, add a logo, then download a print-ready PNG or SVG. Everything is generated in your browser.</p>
+  </div>
+
+  <main class="tool" id="tool">
+    <div class="panel controls">
+      <div class="group">
+        <h2>Content</h2>
+        <div class="tabs" role="tablist" aria-label="What the code contains">
+          <button class="tab" role="tab" type="button" data-type="url" id="t-url" aria-controls="p-url" aria-selected="true">Link</button>
+          <button class="tab" role="tab" type="button" data-type="text" id="t-text" aria-controls="p-text" aria-selected="false" tabindex="-1">Text</button>
+          <button class="tab" role="tab" type="button" data-type="wifi" id="t-wifi" aria-controls="p-wifi" aria-selected="false" tabindex="-1">Wi-Fi</button>
+          <button class="tab" role="tab" type="button" data-type="pdf" id="t-pdf" aria-controls="p-pdf" aria-selected="false" tabindex="-1">PDF</button>
+          <button class="tab" role="tab" type="button" data-type="contact" id="t-contact" aria-controls="p-contact" aria-selected="false" tabindex="-1">Contact</button>
+        </div>
+
+        <div class="fields" role="tabpanel" id="p-url" aria-labelledby="t-url">
+          <div class="field">
+            <label for="f-url">Web address</label>
+            <input type="text" id="f-url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" value="https://example.com/spring-menu">
+            <span class="hint">Example address. Replace it with your own. Missing https:// is added for you.</span>
+          </div>
+        </div>
+        <div class="fields" role="tabpanel" id="p-text" aria-labelledby="t-text" hidden>
+          <div class="field">
+            <label for="f-text">Text</label>
+            <textarea id="f-text" placeholder="Table 12. Order and pay at the counter."></textarea>
+          </div>
+        </div>
+        <div class="fields" role="tabpanel" id="p-wifi" aria-labelledby="t-wifi" hidden>
+          <div class="fields two">
+            <div class="field"><label for="f-ssid">Network name</label><input type="text" id="f-ssid" autocomplete="off" placeholder="Cafe Guest"></div>
+            <div class="field"><label for="f-pass">Password</label><input type="text" id="f-pass" autocomplete="off" spellcheck="false" placeholder="Leave empty for open networks"></div>
+            <div class="field"><label for="f-sec">Security</label>
+              <select id="f-sec"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP</option><option value="nopass">None</option></select>
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" id="f-hidden"> Hidden network</label>
+        </div>
+        <div class="fields" role="tabpanel" id="p-pdf" aria-labelledby="t-pdf" hidden>
+          <div class="field">
+            <label for="f-pdf">PDF link</label>
+            <input type="text" id="f-pdf" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/menu.pdf">
+            <span class="hint">A QR code cannot hold a file. Upload your PDF to any site or cloud drive, set it to public, and paste its link here. People who scan the code open the PDF.</span>
+          </div>
+        </div>
+        <div class="fields" role="tabpanel" id="p-contact" aria-labelledby="t-contact" hidden>
+          <div class="fields two">
+            <div class="field"><label for="f-first">First name</label><input type="text" id="f-first" autocomplete="off"></div>
+            <div class="field"><label for="f-last">Last name</label><input type="text" id="f-last" autocomplete="off"></div>
+            <div class="field"><label for="f-org">Company</label><input type="text" id="f-org" autocomplete="off"></div>
+            <div class="field"><label for="f-tel">Phone</label><input type="tel" id="f-tel" autocomplete="off"></div>
+          </div>
+          <div class="field"><label for="f-cmail">Email</label><input type="text" id="f-cmail" inputmode="email" autocomplete="off"></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <h2>Appearance</h2>
+        <div class="row">
+          <div class="field"><span class="lbl" id="l-fg">Code color</span>
+            <div class="swatch"><input type="color" id="f-fg" value="#1e1450" aria-labelledby="l-fg"><code id="v-fg">#1E1450</code></div>
+          </div>
+          <div class="field"><span class="lbl" id="l-bg">Background</span>
+            <div class="swatch"><input type="color" id="f-bg" value="#ffffff" aria-labelledby="l-bg"><code id="v-bg">#FFFFFF</code></div>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl" id="l-style">Module shape</span>
+          <fieldset class="seg" aria-labelledby="l-style">
+            <label><input type="radio" name="style" value="square"><span>Square</span></label>
+            <label><input type="radio" name="style" value="rounded" checked><span>Rounded</span></label>
+            <label><input type="radio" name="style" value="dots"><span>Dots</span></label>
+          </fieldset>
+        </div>
+        <div class="field">
+          <label for="f-margin">Quiet zone</label>
+          <div class="range"><input type="range" id="f-margin" min="0" max="8" step="1" value="4"><output id="o-margin" for="f-margin">4 modules</output></div>
+          <span class="hint">The blank border scanners need. The QR standard asks for 4 modules.</span>
+        </div>
+      </div>
+
+      <div class="group">
+        <h2>Reliability</h2>
+        <div class="field">
+          <span class="lbl" id="l-ecl">Error correction</span>
+          <fieldset class="seg" id="ecl-set" aria-labelledby="l-ecl">
+            <label><input type="radio" name="ecl" value="L"><span>L <small>7%</small></span></label>
+            <label><input type="radio" name="ecl" value="M" checked><span>M <small>15%</small></span></label>
+            <label><input type="radio" name="ecl" value="Q"><span>Q <small>25%</small></span></label>
+            <label><input type="radio" name="ecl" value="H"><span>H <small>30%</small></span></label>
+          </fieldset>
+          <span class="hint" id="ecl-note">The share of the code that can be damaged or covered and still scan. Higher levels make the pattern denser.</span>
+        </div>
+        <div class="field">
+          <span class="lbl">Center logo (optional)</span>
+          <div class="logo-row">
+            <label class="btn small" for="f-logo">Choose image</label>
+            <input type="file" id="f-logo" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+            <button class="btn small" type="button" id="b-logo-clear" hidden>Remove</button>
+            <span id="logo-name"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel preview" aria-label="Preview and download">
+      <div class="frame">
+        <div class="stage">
+          <canvas id="cv" width="10" height="10" role="img" aria-label="Preview of your QR code" hidden></canvas>
+          <div class="msg" id="msg">Preparing your code</div>
+        </div>
+      </div>
+      <dl class="meta">
+        <div><dt>Version</dt><dd id="m-ver">-</dd></div>
+        <div><dt>Grid</dt><dd id="m-grid">-</dd></div>
+        <div><dt>Recovers</dt><dd id="m-rec">-</dd></div>
+        <div><dt>Data</dt><dd id="m-data">-</dd></div>
+      </dl>
+      <div class="warn" id="warn" role="status" hidden></div>
+      <div class="out">
+        <div class="size">
+          <label for="f-px">PNG size</label>
+          <select id="f-px">
+            <option value="512">512 px</option>
+            <option value="1024" selected>1024 px</option>
+            <option value="2048">2048 px</option>
+          </select>
+        </div>
+        <div class="out-row">
+          <button class="btn primary" type="button" id="b-png" disabled>Download PNG</button>
+          <button class="btn" type="button" id="b-svg" disabled>Download SVG</button>
+        </div>
+        <span class="hint" id="dl-note" hidden>Saving files may be unavailable in this view. Open the page in a full browser tab if nothing downloads.</span>
+      </div>
+    </aside>
+  </main>
+
+  <section class="block" id="how">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><h3>Enter your content</h3><p>Pick a link, Wi-Fi login, contact card or other type and fill in the fields.</p></li>
+      <li><h3>Style the code</h3><p>Set colors and shapes, add a logo, and keep the contrast high so it scans reliably.</p></li>
+      <li><h3>Download and test</h3><p>Save a PNG or SVG, then scan a printed copy with a phone before you publish it.</p></li>
+    </ol>
+  </section>
+
+  <footer>
+    <span>Generated locally in your browser. Nothing you enter leaves this page.</span>
+    <span>QR Code is a registered trademark of Denso Wave Incorporated.</span>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var PCT = { L: 7, M: 15, Q: 25, H: 30 };
+  var state = { type: 'url', style: 'rounded', ecl: 'M', margin: 4, fg: '#1e1450', bg: '#ffffff', logo: null };
+  var current = null, dl = null, dlSettled = false, dlWaiters = [], toastTimer = 0;
+  var ROOT = document.documentElement;
+
+  /* ---------- Library setup ---------- */
+  try {
+    if (typeof qrcode !== 'undefined' && window.TextEncoder) {
+      qrcode.stringToBytes = function (s) { return Array.prototype.slice.call(new TextEncoder().encode(s)); };
+    }
+  } catch (e) {}
+
+  /* ---------- Content payloads ---------- */
+  function wesc(s) { return String(s).replace(/([\\;,:"])/g, '\\$1'); }
+  function vesc(s) { return String(s).replace(/([\\;,])/g, '\\$1').replace(/\r?\n/g, '\\n'); }
+  function val(id) { return $(id).value.trim(); }
+  function payload() {
+    switch (state.type) {
+      case 'url':
+      case 'pdf':
+        var u = val(state.type === 'pdf' ? 'f-pdf' : 'f-url');
+        if (u && !/^[a-z][a-z0-9+.\-]*:/i.test(u)) u = 'https://' + u;
+        return u;
+      case 'text':
+        return $('f-text').value.replace(/\s+$/, '');
+      case 'wifi':
+        var ssid = val('f-ssid'); if (!ssid) return '';
+        var sec = $('f-sec').value, pw = $('f-pass').value;
+        var s = 'WIFI:T:' + sec + ';S:' + wesc(ssid) + ';';
+        if (sec !== 'nopass' && pw) s += 'P:' + wesc(pw) + ';';
+        if ($('f-hidden').checked) s += 'H:true;';
+        return s + ';';
+      case 'contact':
+        var fn = val('f-first'), ln = val('f-last'), org = val('f-org'), tel = val('f-tel').replace(/[^\d+]/g, ''), em = val('f-cmail');
+        if (!(fn || ln || tel || em || org)) return '';
+        var full = (fn + ' ' + ln).trim() || org || em || tel;
+        var L = ['BEGIN:VCARD', 'VERSION:3.0', 'N:' + vesc(ln) + ';' + vesc(fn) + ';;;', 'FN:' + vesc(full)];
+        if (org) L.push('ORG:' + vesc(org));
+        if (tel) L.push('TEL:' + tel);
+        if (em) L.push('EMAIL:' + em);
+        L.push('END:VCARD');
+        return L.join('\r\n');
+    }
+    return '';
+  }
+  var EMPTY = {
+    url: 'Enter a web address to create your code.', text: 'Type some text to create your code.',
+    wifi: 'Enter the network name to create your code.', pdf: 'Paste the link to your PDF to create your code.',
+    contact: 'Add a name, phone or email to create your code.'
+  };
+
+  /* ---------- Geometry (in module units) ---------- */
+  function shapes(qr, style, m) {
+    var n = qr.getModuleCount(), out = [];
+    function fin(r, c) { return (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7); }
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) {
+        if (!qr.isDark(r, c) || fin(r, c)) continue;
+        if (style === 'dots') out.push({ t: 'c', x: c + m + 0.5, y: r + m + 0.5, r: 0.45 });
+        else out.push({ t: 'r', x: c + m, y: r + m, w: 1, h: 1, r: style === 'rounded' ? 0.3 : 0 });
+      }
+    }
+    var ro = style === 'square' ? 0 : style === 'rounded' ? 2.2 : 3.5;
+    var ri = style === 'square' ? 0 : style === 'rounded' ? 1.3 : 2.5;
+    var rc = style === 'square' ? 0 : style === 'rounded' ? 0.9 : 1.5;
+    [[0, 0], [0, n - 7], [n - 7, 0]].forEach(function (p) {
+      var x = p[1] + m, y = p[0] + m;
+      out.push({ t: 'ring', x: x, y: y, o: 7, i: 5, ro: ro, ri: ri });
+      out.push({ t: 'r', x: x + 2, y: y + 2, w: 3, h: 3, r: rc });
+    });
+    return out;
+  }
+  function rr(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function logoBox(g) {
+    var box = g.n * 0.2, c = g.total / 2, l = state.logo;
+    var sc = Math.min(box / l.w, box / l.h), w = l.w * sc, h = l.h * sc;
+    return { box: box, c: c, x: c - w / 2, y: c - h / 2, w: w, h: h, pad: 0.6 };
+  }
+  function paint(ctx, px, g) {
+    var k = px / g.total;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, px, px);
+    ctx.fillStyle = state.bg; ctx.fillRect(0, 0, px, px);
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.fillStyle = state.fg;
+    g.shapes.forEach(function (s) {
+      ctx.beginPath();
+      if (s.t === 'c') { ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill(); }
+      else if (s.t === 'r') { rr(ctx, s.x, s.y, s.w, s.h, s.r); ctx.fill(); }
+      else {
+        var d = (s.o - s.i) / 2;
+        rr(ctx, s.x, s.y, s.o, s.o, s.ro);
+        rr(ctx, s.x + d, s.y + d, s.i, s.i, s.ri);
+        ctx.fill('evenodd');
+      }
+    });
+    if (state.logo) {
+      var b = logoBox(g);
+      ctx.fillStyle = state.bg; ctx.beginPath();
+      rr(ctx, b.c - b.box / 2 - b.pad, b.c - b.box / 2 - b.pad, b.box + 2 * b.pad, b.box + 2 * b.pad, 1);
+      ctx.fill();
+      ctx.drawImage(state.logo.img, b.x, b.y, b.w, b.h);
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  /* ---------- SVG export ---------- */
+  function f(n) { return String(Math.round(n * 1000) / 1000); }
+  function rrPath(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    return 'M' + f(x + r) + ' ' + f(y) + 'H' + f(x + w - r) + 'A' + f(r) + ' ' + f(r) + ' 0 0 1 ' + f(x + w) + ' ' + f(y + r) +
+      'V' + f(y + h - r) + 'A' + f(r) + ' ' + f(r) + ' 0 0 1 ' + f(x + w - r) + ' ' + f(y + h) + 'H' + f(x + r) +
+      'A' + f(r) + ' ' + f(r) + ' 0 0 1 ' + f(x) + ' ' + f(y + h - r) + 'V' + f(y + r) +
+      'A' + f(r) + ' ' + f(r) + ' 0 0 1 ' + f(x + r) + ' ' + f(y) + 'Z';
+  }
+  function buildSvg(g, px) {
+    var T = g.total, flat = '', parts = '';
+    g.shapes.forEach(function (s) {
+      if (s.t === 'c') parts += '<circle cx="' + f(s.x) + '" cy="' + f(s.y) + '" r="' + f(s.r) + '"/>';
+      else if (s.t === 'r') {
+        if (s.r === 0 && s.w === 1) flat += 'M' + f(s.x) + ' ' + f(s.y) + 'h1v1h-1z';
+        else parts += '<rect x="' + f(s.x) + '" y="' + f(s.y) + '" width="' + f(s.w) + '" height="' + f(s.h) + '"' + (s.r ? ' rx="' + f(s.r) + '"' : '') + '/>';
+      } else {
+        var d = (s.o - s.i) / 2;
+        parts += '<path fill-rule="evenodd" d="' + rrPath(s.x, s.y, s.o, s.o, s.ro) + rrPath(s.x + d, s.y + d, s.i, s.i, s.ri) + '"/>';
+      }
+    });
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ' + T + ' ' + T + '" width="' + px + '" height="' + px + '" shape-rendering="geometricPrecision">' +
+      '<rect width="' + T + '" height="' + T + '" fill="' + state.bg + '"/><g fill="' + state.fg + '">' +
+      (flat ? '<path d="' + flat + '"/>' : '') + parts + '</g>';
+    if (state.logo) {
+      var b = logoBox(g);
+      svg += '<rect x="' + f(b.c - b.box / 2 - b.pad) + '" y="' + f(b.c - b.box / 2 - b.pad) + '" width="' + f(b.box + 2 * b.pad) + '" height="' + f(b.box + 2 * b.pad) + '" rx="1" fill="' + state.bg + '"/>' +
+        '<image x="' + f(b.x) + '" y="' + f(b.y) + '" width="' + f(b.w) + '" height="' + f(b.h) + '" href="' + state.logo.url + '" xlink:href="' + state.logo.url + '"/>';
+    }
+    return svg + '</svg>';
+  }
+
+  /* ---------- Contrast ---------- */
+  function lum(hex) {
+    var v = [1, 3, 5].map(function (i) {
+      var c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  }
+  function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+
+  /* ---------- Update ---------- */
+  function showMsg(text) {
+    current = null;
+    $('cv').hidden = true; $('msg').hidden = false; $('msg').textContent = text;
+    ['m-ver', 'm-grid', 'm-rec', 'm-data'].forEach(function (id) { $(id).textContent = '-'; });
+    $('warn').hidden = true;
+    refreshButtons();
+  }
+  function readState() {
+    state.style = document.querySelector('input[name="style"]:checked').value;
+    state.ecl = document.querySelector('input[name="ecl"]:checked').value;
+    state.margin = +$('f-margin').value;
+    state.fg = $('f-fg').value; state.bg = $('f-bg').value;
+    $('o-margin').textContent = state.margin + (state.margin === 1 ? ' module' : ' modules');
+    $('v-fg').textContent = state.fg.toUpperCase(); $('v-bg').textContent = state.bg.toUpperCase();
+    $('ecl-set').disabled = !!state.logo;
+    $('ecl-note').textContent = state.logo
+      ? 'Level H is used while a logo is in place, so the code still scans with the center covered.'
+      : 'The share of the code that can be damaged or covered and still scan. Higher levels make the pattern denser.';
+  }
+  function update() {
+    readState();
+    if (typeof qrcode === 'undefined') { showMsg('The code library could not load. Check your connection and reload the page.'); return; }
+    var data = payload();
+    if (!data) { showMsg(EMPTY[state.type]); return; }
+    var ecl = state.logo ? 'H' : state.ecl, qr;
+    try { qr = qrcode(0, ecl); qr.addData(data); qr.make(); }
+    catch (e) { showMsg('This is too much data for one QR code. Shorten it or choose a lower error correction level.'); return; }
+    var g = { n: qr.getModuleCount(), m: state.margin };
+    g.total = g.n + 2 * g.m; g.shapes = shapes(qr, state.style, g.m);
+    current = { g: g };
+
+    var cell = Math.max(2, Math.round(720 / g.total)), size = cell * g.total, cv = $('cv');
+    cv.width = size; cv.height = size;
+    paint(cv.getContext('2d'), size, g);
+    cv.hidden = false; $('msg').hidden = true;
+
+    var bytes = window.TextEncoder ? new TextEncoder().encode(data).length : data.length;
+    $('m-ver').textContent = String((g.n - 17) / 4);
+    $('m-grid').textContent = g.n + ' x ' + g.n;
+    $('m-rec').textContent = 'up to ' + PCT[ecl] + '%';
+    $('m-data').textContent = bytes + (bytes === 1 ? ' byte' : ' bytes');
+
+    var w = $('warn'), r = ratio(state.fg, state.bg);
+    if (lum(state.fg) > lum(state.bg)) { w.textContent = 'Light code on a dark background is inverted. Many scanners cannot read it. Dark on light is safest.'; w.hidden = false; }
+    else if (r < 4) { w.textContent = 'Contrast is low (' + r.toFixed(1) + ' to 1). Darken the code or lighten the background so it scans reliably.'; w.hidden = false; }
+    else w.hidden = true;
+    refreshButtons();
+  }
+
+  /* ---------- Saving ---------- */
+  function toast(text) {
+    var t = $('toast'); t.textContent = text; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 3000);
+  }
+  function refreshButtons() {
+    $('b-png').disabled = $('b-svg').disabled = !current;
+    $('dl-note').hidden = !(dlSettled && !dl);
+  }
+  function save(name, data) {
+    if (!dlSettled) { dlWaiters.push(function () { save(name, data); }); return; }
+    if (dl) {
+      dl.save({ filename: name, data: data }).then(function (res) {
+        if (res && res.status === 'saved') toast('Saved ' + name);
+      }).catch(function (e) {
+        var c = e && e.code;
+        if (c === 'declined') return;
+        toast(c === 'host_unavailable' ? 'This app cannot save files. Open the page in a browser to download.' : 'Could not save the file.');
+      });
+      return;
+    }
+    try {
+      var b = data instanceof Blob ? data : new Blob([data], { type: /\.svg$/.test(name) ? 'image/svg+xml' : 'image/png' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    } catch (e) { toast('Could not save the file.'); }
+  }
+  $('b-png').addEventListener('click', function () {
+    if (!current) return;
+    var g = current.g, cell = Math.max(1, Math.ceil(+$('f-px').value / g.total)), size = cell * g.total;
+    var c = document.createElement('canvas'); c.width = c.height = size;
+    paint(c.getContext('2d'), size, g);
+    var bin = atob(c.toDataURL('image/png').split(',')[1]), u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    save('qr-' + state.type + '.png', u);
+  });
+  $('b-svg').addEventListener('click', function () {
+    if (!current) return;
+    save('qr-' + state.type + '.svg', buildSvg(current.g, 1024));
+  });
+  function settleDownloads(d) {
+    dl = d || null; dlSettled = true; refreshButtons();
+    var w = dlWaiters; dlWaiters = []; w.forEach(function (fn) { fn(); });
+  }
+  if (window.claude && typeof window.claude.use === 'function') {
+    window.claude.use('downloads').then(settleDownloads, function () { settleDownloads(null); });
+  } else settleDownloads(null);
+
+  /* ---------- Tabs ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function selectTab(tab, focus) {
+    state.type = tab.getAttribute('data-type');
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) tab.focus();
+    update();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { selectTab(t, false); });
+    t.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault(); selectTab(tabs[(i + d + tabs.length) % tabs.length], true);
+    });
+  });
+
+  /* ---------- Logo ---------- */
+  $('f-logo').addEventListener('change', function () {
+    var file = this.files && this.files[0], input = this;
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { toast('Choose an image under 5 MB.'); input.value = ''; return; }
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth || 256, h = img.naturalHeight || 256, s = Math.min(1, 256 / Math.max(w, h));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        state.logo = { img: c, url: c.toDataURL('image/png'), w: c.width, h: c.height };
+        $('logo-name').textContent = file.name; $('b-logo-clear').hidden = false;
+        update();
+      };
+      img.onerror = function () { toast('That image could not be read.'); };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+  $('b-logo-clear').addEventListener('click', function () {
+    state.logo = null; $('f-logo').value = ''; $('logo-name').textContent = ''; this.hidden = true; update();
+  });
+
+  /* ---------- Wiring ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll('.controls input, .controls textarea, .controls select'), function (el) {
+    if (el.id === 'f-logo') return;
+    el.addEventListener('input', update);
+    el.addEventListener('change', update);
+  });
+  update();
+})();
+</script>
+
+</body></html>

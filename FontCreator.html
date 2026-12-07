@@ -1,0 +1,864 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>FontCreator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* Light lavender workbench: gradient-purple actions, navy Syne display type, Poppins body, white pill tabs with line icons */
+:root {
+  --bg: #f7f6fc; --card: #efecff; --card-line: #ddd7f6; --white: #ffffff; --navy: #1b1250; --muted: #77738f; --hair: #ece9f8;
+  --purple: #5b3de8; --purple-soft: #ece8ff; --grad: linear-gradient(135deg, #7d5af8 0%, #4a2bd6 100%); --track: #d9d3f7;
+  --ok: #2CC469; --ok-bg: #F8FFFA; --warn: #FFB900; --warn-bg: #FFFCF8; --glyph: #1b1250;
+  --display: 'Unbounded', 'Arial Black', system-ui, sans-serif; --body: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--navy); font: 400 15px/1.55 var(--body); padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); padding-block: 36px 64px; }
+.wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 26px; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+svg.ic { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+.mono { font: 600 12.5px var(--body); text-transform: uppercase; letter-spacing: .03em; }
+
+header.top { padding-bottom: 22px; border-bottom: 1px solid var(--hair); }
+.brand { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.logo { width: 52px; height: 52px; border-radius: 15px; background: var(--grad); color: #fff; display: grid; place-items: center; font: 800 19px var(--display); flex: none; box-shadow: 0 8px 18px -8px rgba(74,43,214,.6); }
+.brand h1 { font: 800 27px/1.1 var(--display); letter-spacing: 0; margin: 0; color: var(--navy); }
+.brand small { display: block; margin-top: 4px; color: var(--muted); font: 400 14.5px var(--body); letter-spacing: .06em; text-transform: uppercase; }
+
+.pill { border: 1.5px solid transparent; background: var(--white); color: var(--purple); border-radius: 999px; padding: 12px 22px; font: 600 14px var(--body); text-transform: uppercase; letter-spacing: .02em; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: .15s; }
+.pill:hover:not(:disabled) { border-color: var(--purple); }
+.pill.dark, .pill.accent, .pill[aria-pressed="true"], .pill.on { background: var(--grad); color: #fff; border-color: transparent; box-shadow: 0 8px 18px -8px rgba(74,43,214,.65); }
+.pill.small { padding: 8px 16px; font-size: 13px; }
+.pill.small[aria-pressed="true"], .pill.small.on { box-shadow: none; }
+.pill:disabled { background: #fbfaff; border-color: #e2ddf7; color: #8c75f0; box-shadow: none; cursor: not-allowed; }
+
+nav.steps { display: inline-flex; padding: 6px; border-radius: 999px; background: var(--white); gap: 4px; align-self: flex-start; }
+nav.steps button { border: 0; background: none; padding: 11px 20px; border-radius: 999px; font: 500 14.5px var(--body); text-transform: uppercase; color: #6b6785; display: inline-flex; align-items: center; gap: 9px; }
+nav.steps button[aria-selected="true"] { background: var(--purple-soft); color: var(--purple); font-weight: 600; }
+nav.steps button:disabled { cursor: not-allowed; }
+
+.stage h2 { font: 800 30px/1.2 var(--display); margin: 0 0 14px; text-transform: uppercase; text-wrap: balance; color: var(--navy); letter-spacing: 0; }
+.stage .sub { color: var(--muted); margin: 0 0 24px; max-width: 64ch; font-size: 15.5px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.grow { flex: 1; }
+.card { background: var(--card); border: 1.5px solid var(--card-line); border-radius: 26px; min-width: 0; }
+.card > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 20px 26px; border-bottom: 1.5px solid var(--card-line); flex-wrap: wrap; }
+.card > header .mono { font: 700 16px var(--body); color: var(--navy); }
+.card > .body { padding: 24px 26px 28px; }
+.two { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 24px; align-items: stretch; }
+.stage[hidden] { display: none; }
+
+/* upload */
+.dropcol { display: flex; flex-direction: column; min-width: 0; }
+.drop { flex: 1; border: 1.5px dashed var(--card-line); border-radius: 26px; min-height: 400px; display: grid; place-items: center; text-align: center; padding: 24px; background: var(--card); transition: .15s; }
+.drop.over { border-color: var(--purple); background: #e6e1ff; }
+.drop .upic { width: 62px; height: 62px; color: var(--purple); stroke-width: 2.2; margin-bottom: 26px; }
+.drop h3 { font: 800 22px/1.2 var(--display); margin: 0 0 8px; text-transform: uppercase; color: var(--navy); }
+.drop p { margin: 0 0 22px; color: var(--muted); font-size: 17px; }
+.drop .pill { padding: 15px 30px; font-size: 15px; font-weight: 700; }
+.drop .pill:not(.dark) { background: var(--white); }
+.pvcard { background: var(--card); border: 1.5px solid var(--card-line); border-radius: 26px; padding: 18px; flex: 1; }
+.preview { position: relative; background: var(--white); border-radius: 16px; overflow: hidden; border: 1.5px solid var(--card-line); }
+.preview canvas { display: block; width: 100%; height: auto; max-height: 520px; object-fit: contain; }
+label.field { display: grid; gap: 10px; font: 500 13.5px var(--body); text-transform: uppercase; letter-spacing: .02em; color: var(--muted); }
+label.field input[type=text], label.field input[type=number], label.field select, .txt { width: 100%; background: var(--white); border: 1.5px solid #e4dff8; border-radius: 16px; padding: 14px 16px; font: 500 15px var(--body); text-transform: none; letter-spacing: 0; color: var(--navy); }
+label.field .val { float: right; color: var(--muted); font-weight: 500; }
+.fields { display: grid; gap: 22px; }
+.note { border-radius: 14px; padding: 11px 15px; background: var(--warn-bg); color: var(--warn); font-size: 13px; }
+.note.ok { background: var(--ok-bg); color: var(--ok); }
+.chips .pill { text-transform: none; }
+.chips { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* range sliders: thin lavender track, purple fill and knob */
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 16px; background: transparent; margin: 0; --pct: 50%; }
+input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(to right, var(--purple) var(--pct), var(--track) var(--pct)); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--purple); border: 0; margin-top: -5px; }
+input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: var(--track); }
+input[type=range]::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--purple); }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--purple); border: 0; }
+
+/* map */
+.glyphgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 10px; max-height: 640px; overflow: auto; padding: 4px; }
+.cell { position: relative; aspect-ratio: 1; border: 1.5px solid #e4dff8; border-radius: 16px; background: var(--white); display: grid; place-items: center; padding: 10px; cursor: pointer; transition: .1s; min-width: 0; }
+.cell svg { width: 100%; height: 100%; display: block; }
+.cell svg path { fill: var(--glyph); }
+.cell:hover { border-color: var(--purple); }
+.cell.sel { border-color: var(--purple); box-shadow: 0 0 0 2px var(--purple); }
+.cell.used { opacity: .72; }
+.cell .badge { position: absolute; left: 7px; top: 4px; font: 600 9.5px var(--body); color: var(--muted); }
+.cell .badge.assigned { color: var(--purple); }
+.cell.slot .key { position: absolute; left: 50%; top: 5px; transform: translateX(-50%); font: 600 9.5px var(--body); background: var(--card); border-radius: 99px; padding: 0 8px; color: var(--muted); }
+.cell.slot.empty { border-style: dashed; }
+.cell.slot.pending { border-color: var(--purple); box-shadow: 0 0 0 2px var(--purple); }
+.cell .x { position: absolute; right: 4px; top: 3px; border: 0; background: var(--card); color: var(--muted); width: 18px; height: 18px; border-radius: 50%; font-size: 12px; line-height: 18px; padding: 0; display: none; }
+.cell.slot:hover .x { display: block; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; max-height: 560px; overflow: auto; padding: 4px; }
+
+/* refine */
+.live { min-height: 220px; display: grid; align-items: center; }
+#liveText { font-size: 96px; line-height: 1.15; word-break: break-word; outline: none; color: var(--navy); min-height: 1.2em; }
+.gcanvas { width: 100%; height: auto; background: var(--white); border-radius: 16px; border: 1.5px solid #e4dff8; display: block; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 11.5px; }
+.legend i { display: inline-block; width: 14px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 4px; }
+.charpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 5px; max-height: 150px; overflow: auto; }
+.charpick button { border: 1.5px solid #e4dff8; background: var(--white); border-radius: 10px; height: 36px; font: 600 14px var(--body); color: var(--navy); }
+.charpick button.on { background: var(--grad); color: #fff; border-color: transparent; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--navy); color: #fff; padding: 11px 20px; border-radius: 999px; font-size: 13.5px; z-index: 20; max-width: 90vw; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } .stage h2 { font-size: 20px; } .brand h1 { font-size: 20px; } #liveText { font-size: 64px; } .drop { min-height: 320px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><div class="logo" aria-hidden="true">Aa</div>
+    <div><h1>FontCreator.</h1><small>Images to installable font</small></div></div>
+</header>
+
+<nav class="steps" role="tablist" aria-label="Steps">
+  <button role="tab" id="tabUpload" aria-selected="true" data-step="upload"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M4.5 15v4.5h15V15"/></svg>Upload</button>
+  <button role="tab" id="tabMap" aria-selected="false" data-step="map" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg>Map</button>
+  <button role="tab" id="tabRefine" aria-selected="false" data-step="refine" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v5M5 12v9M12 3v9M12 16v5M19 3v2M19 9v12M3 10h4M10 14h4M17 7h4"/></svg>Refine</button>
+</nav>
+
+<!-- UPLOAD -->
+<section class="stage" id="s-upload">
+  <h2>Upload your letter sheet</h2>
+  <p class="sub">Upload PNG, JPEG, WebP, or SVG letter sheets. We'll vectorize images, slice letters, normalize, and map them into a usable font.</p>
+  <div class="two">
+    <div class="dropcol">
+      <div class="drop" id="drop">
+        <div>
+          <svg class="ic upic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5V3M7.2 7.8 12 3l4.8 4.8M4 15.5V20h16v-4.5"/></svg>
+          <h3>Drop your sheet</h3>
+          <p>PNG, JPG, WebP or SVG</p>
+          <div class="row" style="justify-content:center">
+            <button class="pill dark" id="btnPick">Choose file</button>
+            <button class="pill" id="btnSample">Try an example sheet</button>
+          </div>
+          <input type="file" id="file" accept="image/*,.svg" hidden>
+        </div>
+      </div>
+      <div id="previewBox" class="pvcard" hidden>
+        <div class="preview"><canvas id="sheetCanvas" aria-label="Uploaded sheet with detected letters outlined"></canvas></div>
+        <div class="row" style="margin-top:14px"><span class="mono" id="detectInfo" style="color:var(--muted)"></span><span class="grow"></span>
+          <button class="pill small" id="btnReplace">Replace image</button></div>
+      </div>
+    </div>
+    <div class="card"><header><span class="mono">Detection</span></header>
+      <div class="body fields">
+        <label class="field">Characters in the sheet, in reading order
+          <input type="text" id="charset" value="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" spellcheck="false" autocomplete="off"></label>
+        <div class="chips" id="chips">
+          <button class="pill small" data-set="upper" aria-pressed="true">A - Z</button>
+          <button class="pill small" data-set="lower" aria-pressed="false">a - z</button>
+          <button class="pill small" data-set="digits" aria-pressed="true">0 - 9</button>
+          <button class="pill small" data-set="punct" aria-pressed="false">PUNCTUATION</button>
+        </div>
+        <label class="field"><span>Sensitivity <span class="val" id="vThr"></span></span><input type="range" id="thr" min="0" max="100" value="50"></label>
+        <label class="field"><span>Join nearby parts (i, j, ! ?) <span class="val" id="vMerge"></span></span><input type="range" id="merge" min="0" max="100" value="40"></label>
+        <div class="row"><button class="pill small" id="invert" aria-pressed="false">Invert colours</button></div>
+        <div id="detectNote"></div>
+        <button class="pill dark" id="btnToMap" disabled>Continue to mapping</button>
+      </div></div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section class="stage" id="s-map" hidden>
+  <div class="row" style="align-items:flex-end; justify-content:space-between">
+    <div><h2>Glyph mapping</h2><p class="sub" style="margin:0">Assign extracted shapes to character keys. Click a shape, then a slot (or the other way round).</p></div>
+    <button class="pill dark" id="btnToRefine">Start adjusting &rsaquo;</button>
+  </div>
+  <div class="row" style="margin:6px 0 16px">
+    <button class="pill small" id="btnAuto">Auto-map reading order</button>
+    <button class="pill small" id="btnMerge">Merge selected</button>
+    <button class="pill small" id="btnSplit">Split selected</button>
+    <button class="pill small" id="btnDelete">Remove selected</button>
+    <span class="mono" style="color:var(--muted)">Shift+click selects several shapes</span>
+  </div>
+  <div class="two" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
+    <div class="card"><header><span class="mono" id="extTitle">Extracted vectors</span><span class="mono" id="mapStat" style="color:var(--muted)"></span></header>
+      <div class="body"><div class="glyphgrid" id="extGrid"></div></div></div>
+    <div class="card"><header><span class="mono">Target glyph set</span><button class="pill small" id="btnClear">Clear</button></header>
+      <div class="body" style="display:grid;gap:14px">
+        <div class="tabs" id="setTabs"></div>
+        <div class="slots" id="slotGrid"></div>
+        <label class="field" style="grid-auto-flow:column;justify-content:start;align-items:center;gap:10px"><input type="checkbox" id="lowerCopy" checked> Use capitals for any missing lowercase letters</label>
+      </div></div>
+  </div>
+</section>
+
+<!-- REFINE -->
+<section class="stage" id="s-refine" hidden>
+  <div class="row" style="align-items:flex-end; justify-content:space-between">
+    <div><h2>Refine and download</h2><p class="sub" style="margin:0">The preview is rendered with the real font file you are about to download.</p></div>
+  </div>
+  <div class="two" style="margin-top:16px">
+    <div style="display:grid;gap:18px;min-width:0">
+      <div class="card"><header><span class="mono">Preview</span>
+        <div class="row"><label class="field" style="grid-auto-flow:column;align-items:center;gap:8px">Size<input type="range" id="pvSize" min="28" max="180" value="96"></label></div></header>
+        <div class="body live"><div id="liveText" contenteditable="true" spellcheck="false" aria-label="Type to preview your font">HELLO WORLD 0123456789</div></div></div>
+      <div class="card"><header><span class="mono" id="gTitle">Glyph</span>
+        <div class="legend"><span><i style="color:#e0457b"></i>baseline</span><span><i style="color:#2f9e6b"></i>cap height</span><span><i style="color:#5b3de8"></i>advance</span></div></header>
+        <div class="body" style="display:grid;gap:14px">
+          <div class="charpick" id="charPick"></div>
+          <canvas class="gcanvas" id="gCanvas" width="900" height="420"></canvas>
+          <div class="two" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px">
+            <label class="field"><span>Size <span class="val" id="vgS"></span></span><input type="range" id="gScale" min="50" max="160" value="100"></label>
+            <label class="field"><span>Move up / down <span class="val" id="vgY"></span></span><input type="range" id="gY" min="-300" max="300" value="0"></label>
+            <label class="field"><span>Left spacing <span class="val" id="vgL"></span></span><input type="range" id="gL" min="-100" max="200" value="0"></label>
+            <label class="field"><span>Right spacing <span class="val" id="vgR"></span></span><input type="range" id="gR" min="-100" max="200" value="0"></label>
+          </div>
+          <div class="row"><button class="pill small" id="gReset">Reset this glyph</button></div>
+        </div></div>
+    </div>
+    <div class="card"><header><span class="mono">Font settings</span></header>
+      <div class="body fields">
+        <label class="field">Font name<input type="text" id="fName" value="My Sheet Font" maxlength="40"></label>
+        <label class="field"><span>Letter height <span class="val" id="vCap"></span></span><input type="range" id="fCap" min="500" max="900" value="700"></label>
+        <label class="field"><span>Letter spacing <span class="val" id="vSb"></span></span><input type="range" id="fSb" min="0" max="200" value="50"></label>
+        <label class="field"><span>Space width <span class="val" id="vSp"></span></span><input type="range" id="fSp" min="100" max="700" value="320"></label>
+        <label class="field">Vertical placement
+          <select id="fPlace"><option value="row">Keep position from the sheet row</option><option value="bottom">Sit every letter on the baseline</option></select></label>
+        <label class="field"><span>Simplify outline <span class="val" id="vSm"></span></span><input type="range" id="fSm" min="0" max="3" step="0.1" value="1"></label>
+        <div class="row"><button class="pill small" id="fCurves" aria-pressed="false">Exact outlines</button></div>
+        <div id="exportNote" class="note ok" hidden></div>
+        <button class="pill accent" id="btnDownload2">Download TTF</button>
+        <p style="margin:0;color:var(--muted);font-size:12px">Saved as TrueType (.ttf). It installs on Windows, macOS and Linux, and also works in Word, Photoshop, Illustrator and Canva.</p>
+      </div></div>
+  </div>
+</section>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+/* ---------- TrueType (glyf) writer ---------- */
+function buildTTF(o) {
+  // o: {family, style, upm, ascent, descent, capHeight, xHeight, glyphs:[{code, adv, contours:[[{x,y,on}]]}]}
+  const upm = o.upm, glyphs = [];
+  // glyph 0: .notdef box, glyph 1: space-less placeholder handled by caller (empty contours)
+  const nd = [[{x:80,y:0,on:1},{x:80,y:o.capHeight,on:1},{x:420,y:o.capHeight,on:1},{x:420,y:0,on:1}],
+              [{x:130,y:50,on:1},{x:370,y:50,on:1},{x:370,y:o.capHeight-50,on:1},{x:130,y:o.capHeight-50,on:1}]];
+  glyphs.push({code:null, adv:500, contours:nd, name:'.notdef'});
+  o.glyphs.forEach((g, i) => glyphs.push({code:g.code, adv:Math.max(0, Math.round(g.adv)), contours:g.contours,
+    name: g.code === 32 ? 'space' : 'uni' + g.code.toString(16).toUpperCase().padStart(4, '0')}));
+  const n = glyphs.length;
+  const rnd = v => Math.max(-32768, Math.min(32767, Math.round(v)));
+
+  // ---- glyf + loca
+  const glyfParts = [], loca = [0]; let glyfLen = 0;
+  let gxMin = 1e9, gyMin = 1e9, gxMax = -1e9, gyMax = -1e9, maxPts = 0, maxCont = 0;
+  const hm = [];
+  glyphs.forEach(g => {
+    const cs = g.contours.filter(c => c.length >= 3);
+    let xMin = 1e9, yMin = 1e9, xMax = -1e9, yMax = -1e9, np = 0;
+    cs.forEach(c => c.forEach(p => { p.x = rnd(p.x); p.y = rnd(p.y); np++;
+      xMin = Math.min(xMin, p.x); xMax = Math.max(xMax, p.x); yMin = Math.min(yMin, p.y); yMax = Math.max(yMax, p.y); }));
+    if (!cs.length) { xMin = yMin = xMax = yMax = 0; hm.push([g.adv, 0]); }
+    else {
+      hm.push([g.adv, xMin]);
+      gxMin = Math.min(gxMin, xMin); gyMin = Math.min(gyMin, yMin); gxMax = Math.max(gxMax, xMax); gyMax = Math.max(gyMax, yMax);
+      maxPts = Math.max(maxPts, np); maxCont = Math.max(maxCont, cs.length);
+      const size = 10 + cs.length * 2 + 2 + np + np * 4;
+      const b = new DataView(new ArrayBuffer(size)); let p = 0;
+      b.setInt16(p, cs.length); p += 2; b.setInt16(p, xMin); b.setInt16(p + 2, yMin); b.setInt16(p + 4, xMax); b.setInt16(p + 6, yMax); p += 8;
+      let end = -1; cs.forEach(c => { end += c.length; b.setUint16(p, end); p += 2; });
+      b.setUint16(p, 0); p += 2;
+      cs.forEach(c => c.forEach(pt => { b.setUint8(p++, pt.on ? 1 : 0); }));
+      let px = 0; cs.forEach(c => c.forEach(pt => { b.setInt16(p, pt.x - px); p += 2; px = pt.x; }));
+      let py = 0; cs.forEach(c => c.forEach(pt => { b.setInt16(p, pt.y - py); p += 2; py = pt.y; }));
+      let len = p; const pad = (4 - (len % 4)) % 4;
+      const out = new Uint8Array(len + pad); out.set(new Uint8Array(b.buffer, 0, len));
+      glyfParts.push(out); glyfLen += out.length;
+    }
+    loca.push(glyfLen);
+  });
+  if (gxMin > 1e8) { gxMin = gyMin = gxMax = gyMax = 0; }
+  const glyf = new Uint8Array(glyfLen); { let q = 0; glyfParts.forEach(a => { glyf.set(a, q); q += a.length; }); }
+  const locaT = new DataView(new ArrayBuffer(loca.length * 4)); loca.forEach((v, i) => locaT.setUint32(i * 4, v));
+
+  // ---- head
+  const now = Math.floor(Date.now() / 1000) + 2082844800;
+  const head = new DataView(new ArrayBuffer(54));
+  head.setUint32(0, 0x00010000); head.setUint32(4, 0x00010000); head.setUint32(8, 0); head.setUint32(12, 0x5F0F3CF5);
+  head.setUint16(16, 0x000B); head.setUint16(18, upm);
+  head.setUint32(20, 0); head.setUint32(24, now); head.setUint32(28, 0); head.setUint32(32, now);
+  head.setInt16(36, gxMin); head.setInt16(38, gyMin); head.setInt16(40, gxMax); head.setInt16(42, gyMax);
+  head.setUint16(44, 0); head.setUint16(46, 8); head.setInt16(48, 2); head.setInt16(50, 1); head.setInt16(52, 0);
+
+  // ---- hhea / hmtx
+  let advMax = 0, minL = 1e9, minR = 1e9, xMaxExt = -1e9;
+  hm.forEach((h, i) => { advMax = Math.max(advMax, h[0]); });
+  glyphs.forEach((g, i) => { const c = g.contours.filter(c => c.length >= 3); if (!c.length) return;
+    let xmax = -1e9; c.forEach(cc => cc.forEach(p => xmax = Math.max(xmax, p.x)));
+    minL = Math.min(minL, hm[i][1]); minR = Math.min(minR, g.adv - xmax); xMaxExt = Math.max(xMaxExt, xmax); });
+  if (minL > 1e8) { minL = 0; minR = 0; xMaxExt = 0; }
+  const hhea = new DataView(new ArrayBuffer(36));
+  hhea.setUint32(0, 0x00010000); hhea.setInt16(4, o.ascent); hhea.setInt16(6, o.descent); hhea.setInt16(8, 0);
+  hhea.setUint16(10, advMax); hhea.setInt16(12, minL); hhea.setInt16(14, rnd(minR)); hhea.setInt16(16, xMaxExt);
+  hhea.setInt16(18, 1); hhea.setInt16(20, 0); hhea.setInt16(22, 0); hhea.setUint16(34, n);
+  const hmtx = new DataView(new ArrayBuffer(n * 4));
+  hm.forEach((h, i) => { hmtx.setUint16(i * 4, h[0]); hmtx.setInt16(i * 4 + 2, h[1]); });
+
+  // ---- maxp
+  const maxp = new DataView(new ArrayBuffer(32));
+  maxp.setUint32(0, 0x00010000); maxp.setUint16(4, n); maxp.setUint16(6, maxPts); maxp.setUint16(8, maxCont);
+  maxp.setUint16(14, 1); maxp.setUint16(18, 0); maxp.setUint16(20, 1);
+
+  // ---- cmap (format 4)
+  const cps = glyphs.map((g, i) => [g.code, i]).filter(a => a[0] != null && a[0] < 0xFFFF).sort((a, b) => a[0] - b[0]);
+  const segN = cps.length + 1, len4 = 16 + segN * 8;
+  const cmap = new DataView(new ArrayBuffer(12 + len4));
+  cmap.setUint16(0, 0); cmap.setUint16(2, 1); cmap.setUint16(4, 3); cmap.setUint16(6, 1); cmap.setUint32(8, 12);
+  let c0 = 12; cmap.setUint16(c0, 4); cmap.setUint16(c0 + 2, len4); cmap.setUint16(c0 + 4, 0); cmap.setUint16(c0 + 6, segN * 2);
+  let sr = 1, es = 0; while (sr * 2 <= segN) { sr *= 2; es++; }
+  cmap.setUint16(c0 + 8, sr * 2); cmap.setUint16(c0 + 10, es); cmap.setUint16(c0 + 12, segN * 2 - sr * 2);
+  let pe = c0 + 14, pst = pe + segN * 2 + 2, pd = pst + segN * 2, pr = pd + segN * 2;
+  cps.forEach((a, i) => { cmap.setUint16(pe + i * 2, a[0]); cmap.setUint16(pst + i * 2, a[0]);
+    cmap.setUint16(pd + i * 2, (a[1] - a[0]) & 0xFFFF); cmap.setUint16(pr + i * 2, 0); });
+  const L = segN - 1; cmap.setUint16(pe + L * 2, 0xFFFF); cmap.setUint16(pst + L * 2, 0xFFFF); cmap.setUint16(pd + L * 2, 1); cmap.setUint16(pr + L * 2, 0);
+
+  // ---- OS/2
+  const os2 = new DataView(new ArrayBuffer(96));
+  let avg = 0, cnt = 0; hm.forEach((h, i) => { if (i && h[0] > 0) { avg += h[0]; cnt++; } });
+  os2.setUint16(0, 4); os2.setInt16(2, cnt ? Math.round(avg / cnt) : 500); os2.setUint16(4, o.weight || 400); os2.setUint16(6, 5); os2.setUint16(8, 0);
+  os2.setInt16(10, 650); os2.setInt16(12, 600); os2.setInt16(14, 0); os2.setInt16(16, 75);
+  os2.setInt16(18, 650); os2.setInt16(20, 600); os2.setInt16(22, 0); os2.setInt16(24, 350);
+  os2.setInt16(26, 50); os2.setInt16(28, 300); os2.setInt16(30, 0);
+  os2.setUint32(42, 0x00000003); os2.setUint32(46, 0); os2.setUint32(50, 0); os2.setUint32(54, 0);
+  'TCFT'.split('').forEach((ch, i) => os2.setUint8(58 + i, ch.charCodeAt(0)));
+  os2.setUint16(62, 0x40); os2.setUint16(64, 32); os2.setUint16(66, 0xFFFD);
+  os2.setInt16(68, o.ascent); os2.setInt16(70, o.descent); os2.setInt16(72, 0);
+  os2.setUint16(74, Math.max(o.ascent, gyMax)); os2.setUint16(76, Math.abs(Math.min(o.descent, gyMin)));
+  os2.setUint32(78, 1); os2.setUint32(82, 0);
+  os2.setInt16(86, o.xHeight); os2.setInt16(88, o.capHeight); os2.setUint16(90, 0); os2.setUint16(92, 32); os2.setUint16(94, 1);
+
+  // ---- name
+  const psName = (o.family + '-' + o.style).replace(/[^A-Za-z0-9-]/g, '');
+  const strs = [[0, 'Created with Sheet2Font'], [1, o.family], [2, o.style], [3, o.family + ' ' + o.style + ' ' + Date.now()],
+    [4, o.family + ' ' + o.style], [5, 'Version 1.000'], [6, psName || 'Font-Regular']];
+  const enc = s => { const a = new Uint8Array(s.length * 2); for (let i = 0; i < s.length; i++) { a[i * 2] = s.charCodeAt(i) >> 8; a[i * 2 + 1] = s.charCodeAt(i) & 255; } return a; };
+  const encoded = strs.map(s => enc(s[1]));
+  const nameHead = 6 + strs.length * 12; let tot = nameHead; encoded.forEach(e => tot += e.length);
+  const name = new DataView(new ArrayBuffer(tot)); name.setUint16(0, 0); name.setUint16(2, strs.length); name.setUint16(4, nameHead);
+  let off = 0; strs.forEach((s, i) => { const r = 6 + i * 12; name.setUint16(r, 3); name.setUint16(r + 2, 1); name.setUint16(r + 4, 0x409);
+    name.setUint16(r + 6, s[0]); name.setUint16(r + 8, encoded[i].length); name.setUint16(r + 10, off);
+    new Uint8Array(name.buffer).set(encoded[i], nameHead + off); off += encoded[i].length; });
+
+  // ---- post (format 3)
+  const post = new DataView(new ArrayBuffer(32)); post.setUint32(0, 0x00030000); post.setInt16(8, -100); post.setInt16(10, 50);
+
+  // ---- assemble
+  const T = { 'OS/2': os2, cmap, glyf, head, hhea, hmtx, loca: locaT, maxp, name, post };
+  const tags = Object.keys(T).sort();
+  const bytesOf = v => v instanceof Uint8Array ? v : new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
+  let offset = 12 + tags.length * 16; const recs = [], bodies = [];
+  const sum = u => { let s = 0; const l = u.length; for (let i = 0; i < l; i += 4) { s = (s + (((u[i] << 24) | ((u[i + 1] || 0) << 16) | ((u[i + 2] || 0) << 8) | (u[i + 3] || 0)) >>> 0)) >>> 0; } return s; };
+  tags.forEach(tag => { const u = bytesOf(T[tag]); const pad = (4 - u.length % 4) % 4; const padded = new Uint8Array(u.length + pad); padded.set(u);
+    recs.push({ tag, sum: sum(padded), off: offset, len: u.length }); bodies.push(padded); offset += padded.length; });
+  const out = new Uint8Array(offset); const dv = new DataView(out.buffer);
+  dv.setUint32(0, 0x00010000); dv.setUint16(4, tags.length);
+  let s2 = 1, e2 = 0; while (s2 * 2 <= tags.length) { s2 *= 2; e2++; }
+  dv.setUint16(6, s2 * 16); dv.setUint16(8, e2); dv.setUint16(10, tags.length * 16 - s2 * 16);
+  recs.forEach((r, i) => { const p = 12 + i * 16; for (let k = 0; k < 4; k++) out[p + k] = r.tag.charCodeAt(k);
+    dv.setUint32(p + 4, r.sum); dv.setUint32(p + 8, r.off); dv.setUint32(p + 12, r.len); });
+  let q = 12 + tags.length * 16; bodies.forEach(b => { out.set(b, q); q += b.length; });
+  const total = sum(out); const headRec = recs.find(r => r.tag === 'head');
+  dv.setUint32(headRec.off + 8, (0xB1B0AFBA - total) >>> 0);
+  return out.buffer;
+}
+/* ---------- Image analysis: ink field, components, tracing ---------- */
+function otsu(hist, total) {
+  let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+  let sB = 0, wB = 0, best = -1, first = 128, last = 128;
+  for (let t = 0; t < 256; t++) {
+    wB += hist[t]; if (!wB) continue; const wF = total - wB; if (!wF) break;
+    sB += t * hist[t]; const mB = sB / wB, mF = (sum - sB) / wF;
+    const v = wB * wF * (mB - mF) * (mB - mF);
+    if (v > best + 1e-6) { best = v; first = last = t; } else if (Math.abs(v - best) <= 1e-6) last = t;
+  }
+  return Math.max(20, Math.min(235, (first + last) >> 1));
+}
+
+// Returns {field (0..255 ink strength), thr}
+function buildField(data, w, h, opts) {
+  const n = w * h, field = new Uint8Array(n); let transparent = 0;
+  for (let i = 0; i < n; i++) if (data[i * 4 + 3] < 250) transparent++;
+  const useAlpha = transparent > n * 0.01;
+  const lum = new Uint8Array(n);
+  for (let i = 0; i < n; i++) lum[i] = (data[i * 4] * 0.299 + data[i * 4 + 1] * 0.587 + data[i * 4 + 2] * 0.114) | 0;
+  let invert = false;
+  if (useAlpha) { for (let i = 0; i < n; i++) field[i] = data[i * 4 + 3]; }
+  else {
+    // background colour = median of border pixels
+    const b = []; for (let x = 0; x < w; x++) { b.push(lum[x], lum[(h - 1) * w + x]); } for (let y = 0; y < h; y++) { b.push(lum[y * w], lum[y * w + w - 1]); }
+    b.sort((a, c) => a - c); const bg = b[b.length >> 1];
+    invert = bg < 128; if (opts.flip) invert = !invert;
+    for (let i = 0; i < n; i++) field[i] = invert ? lum[i] : 255 - lum[i];
+  }
+  if (useAlpha && opts.flip) for (let i = 0; i < n; i++) field[i] = 255 - field[i];
+  // stretch contrast so the background is 0
+  const hist = new Uint32Array(256); for (let i = 0; i < n; i++) hist[field[i]]++;
+  let lo = 0, acc = 0; for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc > n * 0.05) { lo = i; break; } }
+  let hi = 255; acc = 0; for (let i = 255; i >= 0; i--) { acc += hist[i]; if (acc > n * 0.002) { hi = i; break; } }
+  if (hi - lo < 30) { lo = 0; hi = 255; }
+  for (let i = 0; i < n; i++) field[i] = Math.max(0, Math.min(255, ((field[i] - lo) * 255 / (hi - lo)) | 0));
+  const hist2 = new Uint32Array(256); for (let i = 0; i < n; i++) hist2[field[i]]++;
+  return { field, thr: otsu(hist2, n), useAlpha, invert };
+}
+
+function labelComponents(field, w, h, thr) {
+  const labels = new Int32Array(w * h), comps = [], stack = [];
+  for (let s = 0; s < w * h; s++) {
+    if (labels[s] || field[s] < thr) continue;
+    const id = comps.length + 1; let x0 = w, y0 = h, x1 = 0, y1 = 0, area = 0;
+    labels[s] = id; stack.push(s);
+    while (stack.length) {
+      const p = stack.pop(), x = p % w, y = (p / w) | 0; area++;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (let dy = -1; dy <= 1; dy++) { const yy = y + dy; if (yy < 0 || yy >= h) continue;
+        for (let dx = -1; dx <= 1; dx++) { const xx = x + dx; if (xx < 0 || xx >= w) continue;
+          const q = yy * w + xx; if (!labels[q] && field[q] >= thr) { labels[q] = id; stack.push(q); } } }
+    }
+    comps.push({ id, x0, y0, x1: x1 + 1, y1: y1 + 1, area });
+  }
+  return { labels, comps };
+}
+
+const median = a => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[b.length >> 1] : 0; };
+const unionBox = (a, b) => ({ x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) });
+
+const pctl = (a, p) => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[Math.min(b.length - 1, Math.floor(b.length * p))] : 0; };
+
+// Should two parts be one glyph? (dots of i j ! ? ; :, bars of =, pairs of " ', circles of %, inner parts of @)
+function shouldMerge(a, b, refH, medA, amount) {
+  const small = a.area <= b.area ? a : b, big = small === a ? b : a;
+  const wa = a.x1 - a.x0, ha = a.y1 - a.y0, wb = b.x1 - b.x0, hb = b.y1 - b.y0, ws = small.x1 - small.x0, hs = small.y1 - small.y0;
+  if (Math.max(a.y1, b.y1) - Math.min(a.y0, b.y0) > refH * 1.45) return false;
+  const ovx = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0), ovy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+  if (ovx > 0 && ovy > 0 && ovx * ovy >= Math.min(wa * ha, wb * hb) * 0.3) return true;
+  const smallPart = small.area < medA * 0.5 && small.area < big.area * 0.4;
+  const bothSmall = ha < refH * 0.5 && hb < refH * 0.5 && a.area < medA * 0.5 && b.area < medA * 0.5;
+  if (!smallPart && !bothSmall) return false;
+  const gapY = Math.max(a.y0, b.y0) - Math.min(a.y1, b.y1), gapX = Math.max(a.x0, b.x0) - Math.min(a.x1, b.x1);
+  if (ovx >= Math.min(wa, wb) * 0.35) { if (bothSmall ? (Math.min(wa, wb) >= Math.max(wa, wb) * 0.4 && gapY <= refH * 0.32 * amount) : gapY <= Math.max(hs, refH * 0.2) * amount) return true; }
+  if (bothSmall && ovy >= Math.min(ha, hb) * 0.6 && gapX <= Math.max(wa, wb) * amount && gapX < refH * 0.35) return true;
+  return false;
+}
+
+// Group components into glyph items. Returns [{ids, x0,y0,x1,y1,area}]
+function groupComponents(comps, mergeAmount) {
+  const minArea = Math.max(10, median(comps.map(c => c.area)) * 0.004);
+  let items = comps.filter(c => c.area >= minArea).map(c => ({ ids: [c.id], x0: c.x0, y0: c.y0, x1: c.x1, y1: c.y1, area: c.area }));
+  if (!items.length || mergeAmount <= 0) return items;
+  const refH = pctl(items.map(c => c.y1 - c.y0), 0.75), medA = pctl(items.map(c => c.area), 0.6);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    outer: for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+      const a = items[i], b = items[j];
+      if (!shouldMerge(a, b, refH, medA, mergeAmount)) continue;
+      items[i] = { ids: a.ids.concat(b.ids), ...unionBox(a, b), area: a.area + b.area }; items.splice(j, 1); changed = true; break outer;
+    }
+  }
+  return items;
+}
+
+// Rows by vertical centre (used when the gap between rows is not clear). Small marks join the nearest row band.
+function cyRows(list, refH) {
+  const big = list.filter(c => c.y1 - c.y0 >= refH * 0.55), small = big.length ? list.filter(c => c.y1 - c.y0 < refH * 0.55) : [], rows = [];
+  (big.length ? big : list).slice().sort((a, b) => (a.y0 + a.y1) - (b.y0 + b.y1)).forEach(it => {
+    const cy = (it.y0 + it.y1) / 2; let r = rows.find(r => Math.abs(cy - r.cy) < refH * 0.6);
+    if (!r) { r = { items: [], cy, top: it.y0, bot: it.y1 }; rows.push(r); }
+    r.items.push(it); r.cy = r.items.reduce((s, c) => s + (c.y0 + c.y1) / 2, 0) / r.items.length; r.top = Math.min(r.top, it.y0); r.bot = Math.max(r.bot, it.y1);
+  });
+  rows.sort((a, b) => a.cy - b.cy); rows.forEach(r => { r.base = median(r.items.map(c => c.y1)); });
+  small.forEach(it => {
+    const cy = (it.y0 + it.y1) / 2; let best = rows[0], bd = 1e18;
+    rows.forEach(r => { const d = cy < r.top ? r.top - cy : cy > r.bot ? cy - r.bot : 0; const dd = d * 10 + Math.abs(cy - r.cy) * 0.01; if (dd < bd) { bd = dd; best = r; } });
+    best.items.push(it);
+  });
+  return rows;
+}
+
+// Reading order: rows top→bottom, each left→right. Adds .row and .baseline to every item.
+function orderItems(items) {
+  if (!items.length) return [];
+  const refH = pctl(items.map(c => c.y1 - c.y0), 0.75) || 1;
+  const bigs = items.filter(c => c.y1 - c.y0 >= refH * 0.55), smalls = bigs.length ? items.filter(c => c.y1 - c.y0 < refH * 0.55) : [];
+  const bands = [];
+  (bigs.length ? bigs : items).slice().sort((a, b) => a.y0 - b.y0).forEach(it => {
+    const last = bands[bands.length - 1];
+    if (last && it.y0 < last.bot - refH * 0.12) { last.items.push(it); last.bot = Math.max(last.bot, it.y1); } else bands.push({ items: [it], top: it.y0, bot: it.y1 });
+  });
+  bands.forEach(b => { b.base = median(b.items.map(c => c.y1)); });
+  let rows = [];
+  bands.forEach(b => {
+    if (b.bot - b.top > refH * 1.9 && b.items.length > 1) { const sub = cyRows(b.items, refH); sub.forEach(r => { r.isSub = true; }); rows.push(...sub); }
+    else rows.push({ items: b.items, cy: (b.top + b.bot) / 2, top: b.top, bot: b.bot, base: b.base });
+  });
+  rows.sort((a, b) => a.cy - b.cy);
+  smalls.forEach(it => {   // small marks (. , ' - _ ...) join the nearest row
+    const cy = (it.y0 + it.y1) / 2; let best = rows[0], bd = 1e18;
+    rows.forEach(r => { const top = r.top !== undefined ? r.top : r.cy - refH / 2, bot = r.bot !== undefined ? r.bot : r.cy + refH / 2;
+      const d = cy < top ? top - cy : cy > bot ? cy - bot : 0; const dd = d * 10 + Math.abs(cy - r.cy) * 0.01; if (dd < bd) { bd = dd; best = r; } });
+    best.items.push(it);
+  });
+  const out = [];
+  rows.forEach((r, ri) => { r.items.sort((a, b) => (a.x0 + a.x1) - (b.x0 + b.x1)); r.items.forEach(it => { it.row = ri; it.baseline = r.base; out.push(it); }); });
+  return out;
+}
+
+// Marching squares on a cropped field; returns closed loops [{x,y}] in image px
+function traceItem(field, labels, W, item, thr) {
+  const pad = 2, x0 = Math.max(0, item.x0 - pad), y0 = Math.max(0, item.y0 - pad);
+  const x1 = Math.min(W, item.x1 + pad), y1 = item.y1 + pad;
+  const w = x1 - x0 + 2, h = y1 - y0 + 2, set = new Set(item.ids);
+  const f = new Float32Array(w * h);
+  // near neighbours of other components are masked out so touching shapes do not leak in
+  const H = field.length / W;
+  for (let y = 0; y < h - 2; y++) { const yy = y0 + y; if (yy >= H) continue;
+    for (let x = 0; x < w - 2; x++) { const xx = x0 + x; if (xx >= W) continue; const p = yy * W + xx, l = labels[p];
+      f[(y + 1) * w + (x + 1)] = ((l === 0 || set.has(l)) ? field[p] : 0); } }
+  const T = thr, adj = new Int32Array(w * h * 4).fill(-1);
+  const link = (a, b) => { let i = a * 2; if (adj[i] < 0) adj[i] = b; else adj[i + 1] = b; i = b * 2; if (adj[i] < 0) adj[i] = a; else adj[i + 1] = a; };
+  const eH = (x, y) => (y * w + x) * 2, eV = (x, y) => (y * w + x) * 2 + 1;
+  const used = [];
+  for (let y = 0; y < h - 1; y++) for (let x = 0; x < w - 1; x++) {
+    const a = f[y * w + x] >= T, b = f[y * w + x + 1] >= T, c = f[(y + 1) * w + x + 1] >= T, d = f[(y + 1) * w + x] >= T;
+    const cr = [];
+    if (a !== b) cr.push(['t', eH(x, y)]); if (b !== c) cr.push(['r', eV(x + 1, y)]);
+    if (d !== c) cr.push(['b', eH(x, y + 1)]); if (a !== d) cr.push(['l', eV(x, y)]);
+    if (cr.length === 2) { link(cr[0][1], cr[1][1]); used.push(cr[0][1], cr[1][1]); }
+    else if (cr.length === 4) {
+      const ctr = (f[y * w + x] + f[y * w + x + 1] + f[(y + 1) * w + x + 1] + f[(y + 1) * w + x]) / 4 >= T;
+      const E = k => cr.find(q => q[0] === k)[1];
+      const tlcut = a ? (ctr ? [['t', 'r'], ['b', 'l']] : [['t', 'l'], ['r', 'b']]) : (ctr ? [['t', 'l'], ['r', 'b']] : [['t', 'r'], ['b', 'l']]);
+      tlcut.forEach(p => { link(E(p[0]), E(p[1])); used.push(E(p[0]), E(p[1])); });
+    }
+  }
+  const pt = e => { const i = e >> 1, x = i % w, y = (i / w) | 0, v0 = f[y * w + x], v1 = f[y * w + x + 1]; return { x: x + (T - v0) / (v1 - v0), y }; };
+  const ptV = e => { const i = e >> 1, x = i % w, y = (i / w) | 0, v0 = f[y * w + x], v1 = f[(y + 1) * w + x]; return { x, y: y + (T - v0) / (v1 - v0) }; };
+  const pos = e => (e & 1) ? ptV(e) : pt(e);
+  const seen = new Uint8Array(w * h * 2), loops = [];
+  for (const s of used) {
+    if (seen[s]) continue; const loop = []; let prev = -1, cur = s;
+    while (cur >= 0 && !seen[cur]) { seen[cur] = 1; const p = pos(cur); loop.push({ x: p.x + x0 - 1 + 0.5, y: p.y + y0 - 1 + 0.5 });
+      const n1 = adj[cur * 2], n2 = adj[cur * 2 + 1]; const nx = (n1 !== prev && n1 >= 0 && !seen[n1]) ? n1 : ((n2 !== prev && n2 >= 0 && !seen[n2]) ? n2 : -1); prev = cur; cur = nx; }
+    if (loop.length >= 4) loops.push(loop);
+  }
+  return loops;
+}
+
+const area2 = p => { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a.x * b.y - b.x * a.y; } return s / 2; };
+function pointIn(poly, x, y) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+  const a = poly[i], b = poly[j]; if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; }
+
+function rdp(pts, eps) {
+  if (pts.length < 3) return pts;
+  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1; const st = [[0, pts.length - 1]];
+  while (st.length) { const [a, b] = st.pop(); let md = 0, mi = -1; const A = pts[a], B = pts[b]; const dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1e-9;
+    for (let i = a + 1; i < b; i++) { const d = Math.abs((pts[i].x - A.x) * dy - (pts[i].y - A.y) * dx) / L; if (d > md) { md = d; mi = i; } }
+    if (md > eps && mi > 0) { keep[mi] = 1; st.push([a, mi], [mi, b]); } }
+  return pts.filter((_, i) => keep[i]);
+}
+function simplifyClosed(pts, eps) {
+  if (pts.length < 6) return pts;
+  let far = 0, fd = 0; for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i].x - pts[0].x, pts[i].y - pts[0].y); if (d > fd) { fd = d; far = i; } }
+  const a = rdp(pts.slice(0, far + 1), eps), b = rdp(pts.slice(far).concat([pts[0]]), eps);
+  return a.slice(0, -1).concat(b.slice(0, -1));
+}
+
+// loops (px, y-down) → contours with on/off flags, still in px. Outer = clockwise on screen.
+function loopsToContours(loops, simplify, smooth, cornerDeg) {
+  const polys = loops.map(l => simplifyClosed(l, simplify)).filter(p => p.length >= 3 && Math.abs(area2(p)) > 4);
+  const depth = polys.map((p, i) => { let d = 0; polys.forEach((q, j) => { if (i !== j && Math.abs(area2(q)) > Math.abs(area2(p)) && pointIn(q, p[0].x, p[0].y)) d++; }); return d; });
+  return polys.map((p, i) => {
+    const hole = depth[i] % 2 === 1; const cw = area2(p) > 0;      // y-down: positive = clockwise on screen
+    if (cw === hole) p = p.slice().reverse();                      // outer → clockwise, hole → counter-clockwise (on screen)
+    const n = p.length, cos0 = Math.cos(cornerDeg * Math.PI / 180);
+    const pts = p.map((q, k) => { let on = 1;
+      if (smooth) { const a = p[(k + n - 1) % n], b = p[(k + 1) % n]; const ux = q.x - a.x, uy = q.y - a.y, vx = b.x - q.x, vy = b.y - q.y;
+        const c = (ux * vx + uy * vy) / ((Math.hypot(ux, uy) * Math.hypot(vx, vy)) || 1); on = c < cos0 ? 1 : 0; }
+      return { x: q.x, y: q.y, on }; });
+    if (!pts.some(q => q.on)) { const a = pts[0], b = pts[1]; pts.splice(1, 0, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, on: 1 }); pts.unshift(pts.pop()); const m = pts.findIndex(q => q.on); return pts.slice(m).concat(pts.slice(0, m)); }
+    const m = pts.findIndex(q => q.on); return pts.slice(m).concat(pts.slice(0, m));
+  });
+}
+/* ---------- App: state, loading, detection ---------- */
+const $ = id => document.getElementById(id);
+const S = { w: 0, h: 0, img: null, fieldInfo: null, labels: null, comps: [], items: [], assign: {}, adj: {}, set: 'upper',
+  sel: new Set(), pendingSlot: null, flip: false, nextId: 1, curChar: 'A', face: null, faceN: 0, meta: {}, thrBase: 128 };
+const SETS = {
+  upper: ['A-Z', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'], lower: ['a-z', 'abcdefghijklmnopqrstuvwxyz'], digits: ['0-9', '0123456789'],
+  punct: ['Punctuation', '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~']
+};
+let toastT; function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3200); }
+const chars = () => Array.from(new Set(Array.from($('charset').value.replace(/\s/g, ''))));
+
+/* ----- steps ----- */
+function go(step) {
+  ['upload', 'map', 'refine'].forEach(s => { $('s-' + s).hidden = s !== step; $('tab' + s[0].toUpperCase() + s.slice(1)).setAttribute('aria-selected', String(s === step)); });
+  if (step === 'map') renderMap(); if (step === 'refine') { refreshFont(); }
+  window.scrollTo({ top: 0 });
+}
+document.querySelectorAll('nav.steps button').forEach(b => b.onclick = () => !b.disabled && go(b.dataset.step));
+$('btnToMap').onclick = () => go('map'); $('btnToRefine').onclick = () => go('refine');
+
+/* ----- loading ----- */
+const drop = $('drop');
+$('btnPick').onclick = () => $('file').click(); $('btnReplace').onclick = () => $('file').click();
+$('file').onchange = e => e.target.files[0] && loadFile(e.target.files[0]);
+['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); if (ev === 'drop' || !e.relatedTarget) drop.classList.remove('over'); }));
+document.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) loadFile(f); });
+document.addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])][0]; if (f) loadFile(f); });
+
+async function loadFile(file) {
+  try {
+    let url, isSvg = /svg/i.test(file.type) || /\.svg$/i.test(file.name), svgSize = null;
+    if (isSvg) {
+      const doc = new DOMParser().parseFromString(await file.text(), 'image/svg+xml'), svg = doc.documentElement;
+      if (svg.nodeName.toLowerCase() !== 'svg') throw new Error('Not a valid SVG');
+      const vb = (svg.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
+      let w = parseFloat(svg.getAttribute('width')), h = parseFloat(svg.getAttribute('height'));
+      if (!(w > 0 && h > 0)) { if (vb.length === 4 && vb[2] > 0) { w = vb[2]; h = vb[3]; } else { w = 1000; h = 600; } }
+      svg.setAttribute('width', w); svg.setAttribute('height', h); svgSize = [w, h];
+      url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }));
+    } else url = URL.createObjectURL(file);
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Could not read this image')); i.src = url; });
+    useImage(img, svgSize);
+  } catch (err) { toast(err.message || 'Could not open this file'); }
+}
+function useImage(img, svgSize) {
+  const nw = svgSize ? svgSize[0] : (img.naturalWidth || img.width), nh = svgSize ? svgSize[1] : (img.naturalHeight || img.height);
+  const m0 = Math.max(nw, nh), target = svgSize ? 3600 : Math.min(3600, m0 < 1800 ? m0 * 2 : m0), k = target / m0;
+  const w = Math.max(1, Math.round(nw * k)), h = Math.max(1, Math.round(nh * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true });
+  x.clearRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+  S.w = w; S.h = h; S.img = c; S.data = x.getImageData(0, 0, w, h); S.flip = false; $('invert').setAttribute('aria-pressed', 'false');
+  S.fieldInfo = null; S.assign = {}; S.adj = {};
+  $('drop').hidden = true; $('previewBox').hidden = false; analyze(true);
+}
+$('btnSample').onclick = () => {
+  const c = document.createElement('canvas'); c.width = 1700; c.height = 760; const x = c.getContext('2d');
+  x.fillStyle = '#f4f1e8'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#15130e'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  x.font = '800 170px Impact, "Arial Black", "DejaVu Sans", sans-serif';
+  const t = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  for (let i = 0; i < t.length; i++) { const col = i % 10, row = (i / 10) | 0; x.fillText(t[i], 110 + col * 165, 190 + row * 175); }
+  useImage(c, null);
+};
+
+/* ----- detection ----- */
+function analyze(fresh) {
+  if (!S.data) return;
+  if (!S.fieldInfo || S.fieldInfo.flip !== S.flip) { S.fieldInfo = buildField(S.data.data, S.w, S.h, { flip: S.flip }); S.fieldInfo.flip = S.flip; }
+  const off = Math.round((+$('thr').value - 50) * 1.6), thr = Math.max(8, Math.min(248, S.fieldInfo.thr + off)); S.thr = thr;
+  $('vThr').textContent = $('thr').value; $('vMerge').textContent = $('merge').value;
+  const { labels, comps } = labelComponents(S.fieldInfo.field, S.w, S.h, thr);
+  S.labels = labels; S.comps = comps;
+  const prevAssign = S.assign;
+  S.items = orderItems(groupComponents(comps, +$('merge').value * 0.025));
+  S.items.forEach(it => { it.id = S.nextId++; });
+  S.sel.clear(); S.pendingSlot = null; S.assign = {};
+  autoMap(); drawSheet(); detectNote();
+  $('btnToMap').disabled = !S.items.length; $('tabMap').disabled = !S.items.length; $('tabRefine').disabled = !S.items.length;
+}
+['thr', 'merge'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(analyze.t); analyze.t = setTimeout(() => analyze(), 90); $('vThr').textContent = $('thr').value; }));
+$('invert').onclick = e => { S.flip = !S.flip; e.currentTarget.setAttribute('aria-pressed', String(S.flip)); analyze(); };
+$('charset').addEventListener('input', () => { autoMap(); detectNote(); });
+const PUNCT = '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~';
+const PRESETS = { punct: PUNCT, full: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789' + PUNCT,
+  ascii: Array.from({ length: 94 }, (_, i) => String.fromCharCode(33 + i)).join('') };
+document.querySelectorAll('[data-set]').forEach(b => b.onclick = () => {
+  if ($('s-upload').contains(b) === false) return;
+  b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+  const on = k => document.querySelector('#chips [data-set="' + k + '"]').getAttribute('aria-pressed') === 'true';
+  $('charset').value = (on('upper') ? SETS.upper[1] : '') + (on('lower') ? SETS.lower[1] : '') + (on('digits') ? SETS.digits[1] : '') + (on('punct') ? PUNCT : '');
+  autoMap(); detectNote(); if (S.items.length) drawSheet();
+});
+function autoMap() {
+  const cs = chars(); S.assign = {};
+  cs.forEach((ch, i) => { if (S.items[i]) S.assign[ch] = S.items[i].id; });
+}
+function detectNote() {
+  const n = S.items.length, m = chars().length, el = $('detectNote');
+  $('detectInfo').textContent = n + ' shapes detected';
+  if (!n) { el.innerHTML = '<div class="note">No shapes found. Try Invert colours or move the sensitivity slider.</div>'; return; }
+  el.innerHTML = n === m ? '<div class="note ok">' + n + ' shapes found, matching the ' + m + ' characters listed.</div>'
+    : '<div class="note">' + n + ' shapes found but ' + m + ' characters are listed. Adjust sensitivity or joining, or fix the mapping on the next step.</div>';
+}
+function drawSheet() {
+  const cv = $('sheetCanvas'); if (!S.img) return; cv.width = S.w; cv.height = S.h; const x = cv.getContext('2d');
+  x.drawImage(S.img, 0, 0); x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(0, 0, S.w, S.h);
+  const lw = Math.max(2, S.w / 500), fs = Math.max(14, S.w / 70); x.lineWidth = lw; x.font = '700 ' + fs + 'px monospace';
+  const rev = {}; Object.keys(S.assign).forEach(k => rev[S.assign[k]] = k);
+  S.items.forEach(it => { x.strokeStyle = rev[it.id] ? '#5b3de8' : '#e0457b'; x.strokeRect(it.x0 - 3, it.y0 - 3, it.x1 - it.x0 + 6, it.y1 - it.y0 + 6);
+    const lab = rev[it.id] || '?'; const tw = x.measureText(lab).width + 8; x.fillStyle = rev[it.id] ? '#5b3de8' : '#e0457b'; x.fillRect(it.x0 - 3, it.y0 - 3 - fs - 4, tw, fs + 4);
+    x.fillStyle = '#fff'; x.fillText(lab, it.x0 + 1, it.y0 - 7); });
+}
+
+function paintRange(el) { const r = el || this; r.style.setProperty('--pct', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); }
+document.addEventListener('input', e => { if (e.target.type === 'range') paintRange(e.target); });
+function paintAll() { document.querySelectorAll('input[type=range]').forEach(r => paintRange(r)); }
+paintAll(); $('vThr').textContent = $('thr').value; $('vMerge').textContent = $('merge').value;
+/* ---------- Map step ---------- */
+const itemById = id => S.items.find(i => i.id === id);
+function itemLoops(it) { return it.loops || (it.loops = traceItem(S.fieldInfo.field, S.labels, S.w, it, S.thr)); }
+function thumb(it) {
+  const key = S.refH + '|' + it.baseline; if (it.thumb && it.thumbKey === key) return it.thumb;
+  const cs = loopsToContours(itemLoops(it), 1.2, false, 0);
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; cs.forEach(c => c.forEach(p => { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }));
+  const m = Math.max(S.refH * 1.55, (x1 - x0) * 1.12, (y1 - y0) * 1.12) || 1, cx = (x0 + x1) / 2, top = it.baseline - m * 0.76;
+  const d = cs.map(c => 'M' + c.map(p => p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join('L') + 'Z').join('');
+  it.thumbKey = key;
+  return it.thumb = '<svg viewBox="' + [cx - m / 2, top, m, m].map(v => v.toFixed(1)).join(' ') + '" aria-hidden="true"><path fill-rule="evenodd" d="' + d + '"/></svg>';
+}
+const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function renderMap() {
+  S.refH = pctl(S.items.map(i => i.y1 - i.y0), 0.75) || 1;
+  const rev = {}; Object.keys(S.assign).forEach(k => { rev[S.assign[k]] = rev[S.assign[k]] || k; });
+  $('extTitle').textContent = 'Extracted vectors (' + S.items.length + ')';
+  $('extGrid').innerHTML = S.items.map((it, i) => '<div class="cell' + (S.sel.has(it.id) ? ' sel' : '') + (rev[it.id] ? ' used' : '') + '" data-id="' + it.id + '" role="button" tabindex="0" aria-label="Shape ' + (i + 1) + '">'
+    + '<span class="badge' + (rev[it.id] ? ' assigned' : '') + '">' + (rev[it.id] ? esc(rev[it.id]) : i + 1) + '</span>' + thumb(it) + '</div>').join('');
+  $('setTabs').innerHTML = Object.keys(SETS).map(k => '<button class="pill small' + (S.set === k ? ' on' : '') + '" data-set="' + k + '">' + SETS[k][0] + '</button>').join('');
+  $('slotGrid').innerHTML = Array.from(SETS[S.set][1]).map(ch => { const it = itemById(S.assign[ch]);
+    return '<div class="cell slot' + (it ? '' : ' empty') + (S.pendingSlot === ch ? ' pending' : '') + '" data-ch="' + esc(ch) + '" role="button" tabindex="0" aria-label="Key ' + esc(ch) + '">'
+      + '<span class="key">' + esc(ch) + '</span>' + (it ? thumb(it) + '<button class="x" aria-label="Clear" data-clear="1">&times;</button>' : '') + '</div>'; }).join('');
+  const total = Object.values(SETS).reduce((n, s) => n + s[1].length, 0);
+  $('mapStat').textContent = Object.keys(S.assign).length + ' assigned';
+}
+function assignTo(ch, id) {
+  Object.keys(S.assign).forEach(k => { if (S.assign[k] === id) delete S.assign[k]; });
+  S.assign[ch] = id; S.sel.clear(); S.pendingSlot = null; renderMap(); drawSheet();
+}
+$('extGrid').addEventListener('click', e => {
+  const c = e.target.closest('.cell'); if (!c) return; const id = +c.dataset.id;
+  if (e.shiftKey || e.ctrlKey || e.metaKey) { S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); renderMap(); return; }
+  if (S.pendingSlot) { assignTo(S.pendingSlot, id); return; }
+  S.sel = S.sel.has(id) && S.sel.size === 1 ? new Set() : new Set([id]); renderMap();
+});
+$('slotGrid').addEventListener('click', e => {
+  const c = e.target.closest('.cell'); if (!c) return; const ch = c.dataset.ch;
+  if (e.target.dataset.clear) { delete S.assign[ch]; renderMap(); drawSheet(); return; }
+  if (S.sel.size === 1) { assignTo(ch, [...S.sel][0]); return; }
+  S.pendingSlot = S.pendingSlot === ch ? null : ch; renderMap();
+});
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('cell')) { e.preventDefault(); e.target.click(); } });
+$('setTabs').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (b) { S.set = b.dataset.set; renderMap(); } });
+$('btnClear').onclick = () => { S.assign = {}; renderMap(); drawSheet(); };
+$('btnAuto').onclick = () => { autoMap(); renderMap(); drawSheet(); toast('Mapped in reading order using the characters from step 1'); };
+function restructure() { S.items = orderItems(S.items); S.sel.clear(); S.pendingSlot = null; renderMap(); drawSheet(); detectNote(); }
+$('btnMerge').onclick = () => {
+  const sel = S.items.filter(i => S.sel.has(i.id)); if (sel.length < 2) return toast('Shift+click two or more shapes to merge them');
+  const u = sel.reduce((a, b) => ({ x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) }));
+  const first = Object.keys(S.assign).find(k => S.sel.has(S.assign[k]));
+  Object.keys(S.assign).forEach(k => { if (S.sel.has(S.assign[k])) delete S.assign[k]; });
+  const it = { id: S.nextId++, ids: sel.flatMap(i => i.ids), ...u, area: sel.reduce((s, i) => s + i.area, 0) };
+  S.items = S.items.filter(i => !S.sel.has(i.id)).concat([it]); if (first) S.assign[first] = it.id; restructure();
+};
+$('btnSplit').onclick = () => {
+  const sel = S.items.filter(i => S.sel.has(i.id) && i.ids.length > 1); if (!sel.length) return toast('Select a joined shape to split it into its parts');
+  sel.forEach(it => { Object.keys(S.assign).forEach(k => { if (S.assign[k] === it.id) delete S.assign[k]; });
+    S.items = S.items.filter(x => x !== it);
+    it.ids.forEach(cid => { const c = S.comps[cid - 1]; S.items.push({ id: S.nextId++, ids: [cid], x0: c.x0, y0: c.y0, x1: c.x1, y1: c.y1, area: c.area }); }); });
+  restructure();
+};
+$('btnDelete').onclick = () => {
+  if (!S.sel.size) return toast('Click a shape first');
+  Object.keys(S.assign).forEach(k => { if (S.sel.has(S.assign[k])) delete S.assign[k]; });
+  S.items = S.items.filter(i => !S.sel.has(i.id)); restructure();
+};
+
+/* ---------- Font building ---------- */
+const FIXED = { upm: 1000 };
+const adjOf = ch => S.adj[ch] || { s: 100, y: 0, l: 0, r: 0 };
+function glyphChars() {
+  const set = new Set(Object.keys(S.assign));
+  if ($('lowerCopy').checked) for (const u of Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ')) { const l = u.toLowerCase(); if (S.assign[u] && !S.assign[l]) set.add(l); }
+  return [...set].filter(ch => ch.codePointAt(0) < 0xFFFF).sort((a, b) => a.codePointAt(0) - b.codePointAt(0));
+}
+const itemFor = ch => itemById(S.assign[ch] || S.assign[ch.toUpperCase()]);
+function buildFont() {
+  const cs = glyphChars(); if (!cs.length) return null;
+  const cap = +$('fCap').value, sb = +$('fSb').value, mode = $('fPlace').value;
+  const ref = cs.filter(c => /[A-Z0-9]/.test(c)).map(c => itemFor(c)).filter(Boolean);
+  const refH = median((ref.length ? ref : cs.map(itemFor).filter(Boolean)).map(i => i.y1 - i.y0)) || 100;
+  const eps = Math.max(0.15, 0.0012 * refH * (+$('fSm').value)), smooth = $('fCurves').getAttribute('aria-pressed') === 'true';
+  const K = cap / refH, glyphs = [], meta = {}; let maxY = 0, minY = 0;
+  cs.forEach(ch => {
+    const it = itemFor(ch); if (!it) return; const a = adjOf(ch), k = K * a.s / 100;
+    const key = eps.toFixed(3) + smooth; if (it.ck !== key) { it.ck = key; it.cv = loopsToContours(itemLoops(it), eps, smooth, 38); }
+    let x0 = 1e9, x1 = -1e9; it.cv.forEach(c => c.forEach(p => { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); }));
+    const base = mode === 'row' ? it.baseline : it.y1, lsb = sb + a.l, w = (x1 - x0) * k;
+    const contours = it.cv.map(c => c.map(p => { const y = (base - p.y) * K * a.s / 100 + a.y; maxY = Math.max(maxY, y); minY = Math.min(minY, y); return { x: lsb + (p.x - x0) * k, y, on: p.on }; }));
+    const adv = Math.max(100, lsb + w + sb + a.r); meta[ch] = { adv, lsb, w };
+    glyphs.push({ code: ch.codePointAt(0), adv, contours });
+  });
+  const sp = +$('fSp').value; glyphs.push({ code: 32, adv: sp, contours: [] }); meta[' '] = { adv: sp, lsb: 0, w: 0 };
+  glyphs.sort((a, b) => a.code - b.code);
+  const fam = $('fName').value.trim() || 'My Sheet Font';
+  const buf = buildTTF({ family: fam, style: 'Regular', upm: 1000, ascent: Math.round(Math.max(cap + 150, maxY + 40)), descent: -Math.round(Math.max(220, -minY + 30)),
+    capHeight: cap, xHeight: Math.round(cap * 0.7), weight: 400, glyphs });
+  S.meta = meta; return { buf, count: glyphs.length, name: fam };
+}
+
+/* ---------- Refine step ---------- */
+let rt; function refreshFont() { clearTimeout(rt); rt = setTimeout(doRefresh, 110); }
+async function doRefresh() {
+  let res; try { res = buildFont(); } catch (e) { console.error(e); toast('Could not build the font: ' + e.message); return; }
+  if (!res) return;
+  S.buf = res.buf; const fam = 'S2F' + (++S.faceN);
+  try { const face = new FontFace(fam, res.buf.slice(0)); await face.load(); document.fonts.add(face);
+    if (S.face) document.fonts.delete(S.face.face); S.face = { face, fam };
+    $('liveText').style.fontFamily = '"' + fam + '", monospace';
+    const n = $('exportNote'); n.hidden = false; n.textContent = res.count + ' glyphs, ' + (res.buf.byteLength / 1024).toFixed(1) + ' KB. Preview uses the real font.';
+  } catch (e) { const n = $('exportNote'); n.hidden = false; n.className = 'note'; n.textContent = 'The browser could not load the generated font: ' + e.message; }
+  renderPick(); drawGlyph();
+}
+function renderPick() {
+  setTimeout(paintAll, 0);
+  const cs = glyphChars(); if (!cs.includes(S.curChar)) S.curChar = cs[0] || 'A';
+  $('charPick').innerHTML = cs.map(c => '<button data-c="' + esc(c) + '" class="' + (c === S.curChar ? 'on' : '') + '">' + esc(c) + '</button>').join('');
+  const a = adjOf(S.curChar); $('gScale').value = a.s; $('gY').value = a.y; $('gL').value = a.l; $('gR').value = a.r; sliderLabels();
+}
+function sliderLabels() {
+  $('vgS').textContent = $('gScale').value + '%'; $('vgY').textContent = $('gY').value; $('vgL').textContent = $('gL').value; $('vgR').textContent = $('gR').value;
+  $('vCap').textContent = $('fCap').value; $('vSb').textContent = $('fSb').value; $('vSp').textContent = $('fSp').value; $('vSm').textContent = (+$('fSm').value).toFixed(1);
+  $('gTitle').textContent = 'Glyph "' + S.curChar + '"';
+}
+$('charPick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.curChar = b.dataset.c; renderPick(); drawGlyph(); } });
+['gScale', 'gY', 'gL', 'gR'].forEach(id => $(id).addEventListener('input', () => {
+  S.adj[S.curChar] = { s: +$('gScale').value, y: +$('gY').value, l: +$('gL').value, r: +$('gR').value }; sliderLabels(); refreshFont(); }));
+$('gReset').onclick = () => { delete S.adj[S.curChar]; renderPick(); refreshFont(); };
+['fCap', 'fSb', 'fSp', 'fSm', 'fPlace', 'lowerCopy'].forEach(id => $(id).addEventListener('input', () => { sliderLabels(); refreshFont(); }));
+$('lowerCopy').addEventListener('change', refreshFont); $('fName').addEventListener('input', refreshFont);
+$('fCurves').onclick = e => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Smoothed curves (may round corners)' : 'Exact outlines'; refreshFont(); };
+$('pvSize').addEventListener('input', e => $('liveText').style.fontSize = e.target.value + 'px');
+function drawGlyph() {
+  const cv = $('gCanvas'), x = cv.getContext('2d'), W = cv.width, H = cv.height, u = 0.4, bx = 120, by = 300;
+  x.clearRect(0, 0, W, H); const cs = getComputedStyle(document.documentElement), col = cs.getPropertyValue('--glyph').trim() || '#000';
+  const m = S.meta[S.curChar]; const cap = +$('fCap').value;
+  const line = (y, c) => { x.strokeStyle = c; x.lineWidth = 1.5; x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke(); };
+  line(by, '#e0457b'); line(by - cap * u, '#2f9e6b');
+  if (m) { x.fillStyle = 'rgba(91,61,232,.08)'; x.fillRect(bx, 0, m.adv * u, H); x.strokeStyle = '#5b3de8'; x.setLineDash([5, 4]);
+    [bx, bx + m.adv * u].forEach(px => { x.beginPath(); x.moveTo(px, 0); x.lineTo(px, H); x.stroke(); }); x.setLineDash([]); }
+  if (S.face) { x.fillStyle = col; x.font = '400px "' + S.face.fam + '"'; x.textBaseline = 'alphabetic'; x.fillText(S.curChar, bx, by); }
+}
+
+/* ---------- Download ---------- */
+async function download() {
+  let res; try { res = buildFont(); } catch (e) { return toast('Could not build the font: ' + e.message); }
+  if (!res) return toast('Map at least one glyph first');
+  const name = (res.name.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'font') + '.ttf';
+  const blob = new Blob([res.buf], { type: 'font/ttf' });
+  let dl = null; try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { dl = null; }
+  if (dl) { try { await dl.save({ filename: name, data: blob }); toast('Saved ' + name + '. Open it and choose Install.'); } catch (e) { if (e && e.code !== 'declined') toast('Download was blocked: ' + (e.message || e.code)); } return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  toast('Downloaded ' + name + '. Open it and choose Install.');
+}
+['btnDownload2'].forEach(id => $(id).onclick = download);
+window.__S2F = { S, buildFont };
+</script>
+
+</body></html>
