@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Tools</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Space+Grotesk:wght@500;700&family=Unbounded:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Space+Grotesk:wght@500;700&family=Unbounded:wght@700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap" rel="stylesheet">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -78,9 +78,11 @@
   .icon.plain { width: 38px; background: none; }
   .icon.wide { font-family: Unbounded, Poppins, sans-serif; font-weight: 700; font-size: 1.35rem; }
   .icon svg { width: 44px; height: 44px; fill: var(--c1); }
+  .icon svg * { fill-opacity: 1; }
   .title { min-width: 0; overflow-wrap: anywhere; }
   .title h2 { font: 700 1.1rem/1.25 "Space Grotesk", Poppins, sans-serif; }
   .title h2.wide { font-family: Unbounded, Poppins, sans-serif; font-size: .98rem; }
+  .title h2.brico { font-family: "Bricolage Grotesque", Poppins, sans-serif; font-weight: 800; font-size: 1.2rem; }
   .title small { display: block; font-size: .66rem; text-transform: uppercase; color: #7c62f5; }
   .desc {
     width: 100%; padding: 0 10px; display: flex; align-items: center; justify-content: center; gap: 6px;
@@ -160,11 +162,14 @@
 <script>
   const qrIcon = '<svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm2 2v4h4V5zM13 3h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM16 16h2v2h-2zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg>';
 
+  const stickerIcon = '<svg viewBox="0 0 40 40"><circle cx="13" cy="13" r="8.5" fill="#efecfd" stroke="#fff" stroke-width="1.2"/><rect x="22" y="22" width="13" height="13" fill="#efecfd" stroke="#fff" stroke-width="1.2"/></svg>';
+
   // ===== ADD YOUR TOOLS HERE =====
   // "link" must match your file name exactly (capital letters matter)
   const tools = [
     { name: "FontCreator", desc: "Design your own fonts", title: "FontCreator.", wide: true, tag: "Images to installable font", link: "FontCreator.html", icon: "Aa",   colors: ["#6d4aef", "#4a2fd0"] },
-    { name: "QR Code Generator", desc: "Make your QR Code", plain: true, link: "QR Code Generator.html", icon: qrIcon, colors: ["#5b45e8", "#5b45e8"] },
+    { name: "QR Code Generator", desc: "Make your QR Code", plain: true, link: "qrcode.html", icon: qrIcon, colors: ["#5b45e8", "#5b45e8"] },
+    { name: "Sticker sheet calculator", brico: true, desc: "Calculate your Stickers", link: "Sticker%20sheet%20calculator.html", icon: stickerIcon, colors: ["#6d4aef", "#4a2fd0"] },
   ];
   // ===============================
 
@@ -194,6 +199,7 @@
     if (tool.wide) icon.classList.add("wide");
     h2.textContent = tool.title || tool.name;
     if (tool.wide) h2.className = "wide";
+    if (tool.brico) h2.className = "brico";
     if (tool.tag) {
       const tag = document.createElement("small");
       tag.textContent = tool.tag;
@@ -221,11 +227,6 @@
       wrap.append(makeCard({ ...t, custom: true }, tools.length + i), del);
       grid.appendChild(wrap);
     });
-    const add = document.createElement("button");
-    add.className = "card add";
-    add.innerHTML = '<b>+</b> Add tool';
-    add.onclick = () => dlg.showModal();
-    grid.appendChild(add);
   }
 
   const dlg = document.getElementById("dlg");
