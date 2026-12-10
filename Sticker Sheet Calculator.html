@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sticker Sheet Calculator</title>
+<meta name="claude:search" content="A sticker sheet calculator. Enter the artboard size and the size of a round, square or rectangular sticker, and it counts how many fit, with a live preview of the layout. Similar to a nesting or packing calculator for print and cutting jobs.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f8f6ff;--panel:#efe9fc;--ink:#1e1450;--muted:#6b6785;--line:#ddd5f5;--accent:#5b3fd9;--accent-ink:#ffffff;
+  --mat:#e4dcfa;--mat-line:#d3c8f3;--paper:#ffffff;--stk:#D3C8F2;--stk-line:#5B42D6;--bad:#b3261e;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#120e2b;--panel:#1c1648;--ink:#ece8ff;--muted:#a39dc4;--line:#352c70;--accent:#8f7bff;--accent-ink:#140c3d;
+  --mat:#261d5c;--mat-line:#33287a;--paper:#ffffff;--stk:#D3C8F2;--stk-line:#5B42D6;--bad:#ff8a80;}}
+:root[data-theme="dark"]{--bg:#120e2b;--panel:#1c1648;--ink:#ece8ff;--muted:#a39dc4;--line:#352c70;--accent:#8f7bff;--accent-ink:#140c3d;--mat:#261d5c;--mat-line:#33287a;--paper:#ffffff;--stk:#D3C8F2;--stk-line:#5B42D6;--bad:#ff8a80}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:clamp(1.5rem,3vw,2.1rem);font-weight:800;margin:0 0 4px;letter-spacing:-.02em;display:flex;align-items:center;gap:12px}
+.logo{flex:none;width:1.3em;height:1.3em}
+.sub{color:var(--muted);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-weight:600;padding:0;margin-bottom:8px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:3px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{font:inherit;padding:9px 6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.presets button{font:inherit;font-size:.8rem;padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.presets button:hover{color:var(--ink);border-color:var(--ink)}
+.total{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.total .n{font-size:clamp(3rem,8vw,4.8rem);font-weight:800;line-height:1;letter-spacing:-.04em;color:var(--accent)}
+.total .t{font-size:1.1rem;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--muted);font-size:.92rem;margin-bottom:14px}
+.stats b{color:var(--ink);font-weight:600}
+.mat{background:var(--mat);background-image:linear-gradient(var(--mat-line) 1px,transparent 1px),linear-gradient(90deg,var(--mat-line) 1px,transparent 1px);background-size:24px 24px;border-radius:12px;padding:18px;display:flex;justify-content:center}
+.mat svg{display:block;width:100%;max-width:640px;max-height:70vh;height:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+.err{color:var(--bad);font-weight:600;margin:8px 0 0}
+.note{color:var(--muted);font-size:.82rem;margin:10px 0 0}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><svg class="logo" viewBox="0 0 1800 1800" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b52ee"/><stop offset="1" stop-color="#4e36c8"/></linearGradient></defs><rect width="1800" height="1800" rx="330" fill="url(#lg)"/><circle cx="547" cy="563" r="363" fill="#eeeafc" stroke="#fff" stroke-width="36"/><rect x="947" y="898" width="607" height="704" fill="#eeeafc" stroke="#fff" stroke-width="36"/></svg>Sticker sheet calculator</h1>
+  <p class="sub">Set the artboard and the sticker size. The count and the preview update as you type.</p>
+  <div class="grid">
+    <div class="panel">
+      <fieldset>
+        <legend>Unit</legend>
+        <div class="seg" id="unitSeg">
+          <button type="button" data-v="cm" aria-pressed="true">cm</button>
+          <button type="button" data-v="mm" aria-pressed="false">mm</button>
+          <button type="button" data-v="in" aria-pressed="false">inch</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Artboard</legend>
+        <div class="row">
+          <div><label for="W">Width</label><input id="W" type="number" min="0" step="any" value="50"></div>
+          <div><label for="H">Height</label><input id="H" type="number" min="0" step="any" value="50"></div>
+        </div>
+        <div class="presets" id="presets"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Sticker shape</legend>
+        <div class="seg" id="shapeSeg">
+          <button type="button" data-v="circle" aria-pressed="true">Circle</button>
+          <button type="button" data-v="square" aria-pressed="false">Square</button>
+          <button type="button" data-v="rect" aria-pressed="false">Rectangle</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Sticker size</legend>
+        <div class="row">
+          <div><label for="SW" id="swl">Diameter</label><input id="SW" type="number" min="0" step="any" value="5"></div>
+          <div id="shWrap" class="hide"><label for="SH">Height</label><input id="SH" type="number" min="0" step="any" value="5"></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Spacing</legend>
+        <div class="row">
+          <div><label for="G">Gap between stickers</label><input id="G" type="number" min="0" step="any" value="0.2"></div>
+          <div><label for="M">Margin at the edge</label><input id="M" type="number" min="0" step="any" value="0"></div>
+        </div>
+      </fieldset>
+      <fieldset style="margin-bottom:0">
+        <legend>Layout</legend>
+        <select id="mode" aria-label="Layout"></select>
+      </fieldset>
+    </div>
+
+    <div class="panel">
+      <div class="total"><span class="n" id="count">0</span><span class="t" id="countLabel">stickers fit</span></div>
+      <div class="stats" id="stats"></div>
+      <div class="mat"><svg id="svg" role="img" aria-label="Preview of the sticker layout"></svg></div>
+      <p class="err hide" id="err"></p>
+      <p class="note" id="note"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var UNITS={cm:10,mm:1,"in":25.4};
+  var PRESETS={cm:[["50 × 50",50,50],["A4",21,29.7],["A3",29.7,42],["A2",42,59.4],["100 × 50",100,50]],
+               mm:[["500 × 500",500,500],["A4",210,297],["A3",297,420],["A2",420,594]],
+               "in":[["12 × 12",12,12],["8.5 × 11",8.5,11],["11 × 17",11,17],["24 × 36",24,36]]};
+  var st={unit:"cm",shape:"circle"};
+  var $=function(id){return document.getElementById(id)};
+  var EPS=1e-6;
+
+  function grid(W,H,w,h,g,m){
+    var aw=W-2*m,ah=H-2*m,out=[];
+    if(w>aw+EPS||h>ah+EPS)return out;
+    var cols=Math.floor((aw+g+EPS)/(w+g)),rows=Math.floor((ah+g+EPS)/(h+g));
+    for(var r=0;r<rows;r++)for(var c=0;c<cols;c++)out.push({x:c*(w+g),y:r*(h+g),w:w,h:h});
+    return out;
+  }
+  function hex(W,H,d,g,m,tr){
+    if(tr){return hex(H,W,d,g,m,false).map(function(o){return{x:o.y,y:o.x,w:d,h:d}})}
+    var aw=W-2*m,ah=H-2*m,out=[];
+    if(d>aw+EPS||d>ah+EPS)return out;
+    var p=d+g,rh=p*0.8660254,rows=Math.floor((ah-d+EPS)/rh)+1;
+    for(var r=0;r<rows;r++){
+      var off=r%2?p/2:0,n=Math.floor((aw-d-off+EPS)/p)+1;
+      for(var c=0;c<n;c++)out.push({x:off+c*p,y:r*rh,w:d,h:d});
+    }
+    return out;
+  }
+  function center(items,W,H){
+    if(!items.length)return items;
+    var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    items.forEach(function(o){x0=Math.min(x0,o.x);y0=Math.min(y0,o.y);x1=Math.max(x1,o.x+o.w);y1=Math.max(y1,o.y+o.h)});
+    var dx=(W-(x1-x0))/2-x0,dy=(H-(y1-y0))/2-y0;
+    return items.map(function(o){return{x:o.x+dx,y:o.y+dy,w:o.w,h:o.h}});
+  }
+  function best(list){return list.reduce(function(a,b){return b.length>a.length?b:a},[])}
+
+  function setModes(){
+    var s=$("mode"),cur=s.value,opts;
+    if(st.shape==="circle")opts=[["auto","Best fit (automatic)"],["grid","Straight grid"],["hex","Staggered rows"]];
+    else opts=[["auto","Best fit (automatic)"],["normal","As entered"],["rot","Rotated 90°"]];
+    s.innerHTML=opts.map(function(o){return'<option value="'+o[0]+'">'+o[1]+'</option>'}).join("");
+    if(opts.some(function(o){return o[0]===cur}))s.value=cur;
+  }
+  function setPresets(){
+    $("presets").innerHTML=PRESETS[st.unit].map(function(p,i){return'<button type="button" data-i="'+i+'">'+p[0]+'</button>'}).join("");
+  }
+  function num(id){var v=parseFloat($(id).value);return isFinite(v)&&v>=0?v:NaN}
+
+  function calc(){
+    var k=UNITS[st.unit],W=num("W")*k,H=num("H")*k,w=num("SW")*k,g=num("G")*k,m=num("M")*k;
+    var h=st.shape==="rect"?num("SH")*k:w;
+    var err=$("err"),svg=$("svg");
+    if([W,H,w,h,g,m].some(isNaN)||W<=0||H<=0||w<=0||h<=0){
+      err.textContent="Enter a width and height above zero for the artboard and the sticker.";err.classList.remove("hide");
+      $("count").textContent="0";svg.innerHTML="";$("stats").innerHTML="";$("note").textContent="";return;
+    }
+    err.classList.add("hide");
+    var mode=$("mode").value,items,label="";
+    if(st.shape==="circle"){
+      var c1=grid(W,H,w,w,g,m),c2=hex(W,H,w,g,m,false),c3=hex(W,H,w,g,m,true);
+      if(mode==="grid")items=c1;else if(mode==="hex")items=best([c2,c3]);else items=best([c1,c2,c3]);
+      label=items===c1?"straight grid":"staggered rows";
+    }else{
+      var a=grid(W,H,w,h,g,m),b=grid(W,H,h,w,g,m);
+      if(mode==="normal"){items=a;label="as entered"}
+      else if(mode==="rot"){items=b;label="rotated"}
+      else{items=b.length>a.length?b:a;label=items===b&&a.length!==b.length?"rotated 90°":"as entered"}
+    }
+    items=center(items,W,H);
+    var n=items.length,area=st.shape==="circle"?Math.PI*w*w/4:w*h;
+    var used=n*area/(W*H)*100,u=function(v){return +(v/k).toFixed(2)};
+    $("count").textContent=n;
+    $("countLabel").textContent=n===1?"sticker fits":"stickers fit";
+    var rows=0,cols=0;
+    if(n){var ys={},xs={};items.forEach(function(o){ys[o.y.toFixed(3)]=1;xs[o.x.toFixed(3)]=1});rows=Object.keys(ys).length;cols=Object.keys(xs).length}
+    $("stats").innerHTML='<span>Artboard <b>'+u(W)+' × '+u(H)+' '+st.unit+'</b></span>'
+      +'<span>Layout <b>'+label+'</b></span>'
+      +(n?'<span>Rows × columns <b>'+rows+' × '+cols+'</b></span>':'')
+      +'<span>Sticker area used <b>'+used.toFixed(1)+'%</b></span>';
+    $("note").textContent=n?"":"The sticker is larger than the space left on the artboard.";
+    if(n>4000){svg.innerHTML="";$("note").textContent="Too many stickers to draw ("+n+"). The count above is still correct.";return}
+    var sw=Math.max(W,H)/400,s='<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="var(--paper)"/>';
+    if(m>0)s+='<rect x="'+m+'" y="'+m+'" width="'+(W-2*m)+'" height="'+(H-2*m)+'" fill="none" stroke="var(--muted)" stroke-width="'+sw+'" stroke-dasharray="'+sw*4+' '+sw*3+'"/>';
+    s+='<g fill="var(--stk)" stroke="var(--stk-line)" stroke-width="'+sw+'">';
+    items.forEach(function(o){
+      s+=st.shape==="circle"
+        ?'<circle cx="'+(o.x+o.w/2).toFixed(3)+'" cy="'+(o.y+o.h/2).toFixed(3)+'" r="'+(o.w/2).toFixed(3)+'"/>'
+        :'<rect x="'+o.x.toFixed(3)+'" y="'+o.y.toFixed(3)+'" width="'+o.w.toFixed(3)+'" height="'+o.h.toFixed(3)+'" rx="'+Math.min(o.w,o.h)*0.06+'"/>';
+    });
+    s+='</g>';
+    svg.setAttribute("viewBox","0 0 "+W+" "+H);
+    svg.innerHTML=s;
+  }
+
+  function seg(id,key,cb){
+    $(id).addEventListener("click",function(e){
+      var b=e.target.closest("button");if(!b)return;
+      st[key]=b.dataset.v;
+      Array.prototype.forEach.call($(id).children,function(x){x.setAttribute("aria-pressed",x===b)});
+      cb&&cb();calc();
+    });
+  }
+  seg("shapeSeg","shape",function(){
+    $("swl").textContent=st.shape==="circle"?"Diameter":st.shape==="square"?"Side":"Width";
+    $("shWrap").classList.toggle("hide",st.shape!=="rect");
+    setModes();
+  });
+  seg("unitSeg","unit",function(){
+    var map={cm:"0.2",mm:"2","in":"0.08"};
+    var prev=st.prevUnit||"cm",f=UNITS[prev]/UNITS[st.unit];
+    ["W","H","SW","SH","G","M"].forEach(function(id){var v=parseFloat($(id).value);if(isFinite(v))$(id).value=+(v*f).toFixed(3)});
+    st.prevUnit=st.unit;setPresets();
+  });
+  st.prevUnit="cm";
+  $("presets").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    var p=PRESETS[st.unit][b.dataset.i];$("W").value=p[1];$("H").value=p[2];calc();
+  });
+  ["W","H","SW","SH","G","M","mode"].forEach(function(id){$(id).addEventListener("input",calc)});
+  $("SW").addEventListener("input",function(){if(st.shape==="square")$("SH").value=$("SW").value});
+  setModes();setPresets();calc();
+})();
+</script>
+</body>
+</html>
